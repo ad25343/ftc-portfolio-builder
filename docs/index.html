@@ -83,7 +83,12 @@
     <button data-view="check">✅ Rules Check</button>
     <button data-view="preview">📄 Preview &amp; Export</button>
   </div>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span id="savedInd" style="font-size:12px;opacity:.9">✓ Saved in this browser</span>
+    <button class="btn sec sm" data-backup="1" title="Download a copy of your work">⬇ Save backup</button>
+  </div>
 </header>
+<div id="banner" style="display:none;background:#fff4d6;border-bottom:2px solid #f7941d;color:#4a3300;padding:10px 20px;font-size:14px"></div>
 
 <div class="layout">
   <aside>
@@ -189,7 +194,21 @@ const blank=()=>({ team:{number:'',name:'',school:'',season:'2026–27 BioBuzz',
   sections:{}, view:'build', current:'team' });
 let S; try{ S=JSON.parse(localStorage.getItem(KEY)) } catch{}
 S = Object.assign(blank(), S||{});
-function save(){ try{localStorage.setItem(KEY,JSON.stringify(S))}catch{} }
+const BK='ftc_portfolio_lastbackup';
+function hasWork(){ try{ return JSON.stringify(S).replace(/[\s"{}\[\],:]/g,'').length>400; }catch{return false} }
+function updateBanner(){
+  const b=document.getElementById('banner'); if(!b) return;
+  let last=0; try{ last=+localStorage.getItem(BK)||0; }catch{}
+  const age=Date.now()-last, work=hasWork();
+  if(work && (!last || age>24*3600*1000)){
+    b.style.display='block';
+    b.innerHTML='⚠️ <b>Your work is saved only on this computer, in this browser.</b> '+(last?'Your last backup was more than a day ago. ':'You have not saved a backup yet. ')+'Click <button class="btn warn sm" data-backup="1">⬇ Save backup now</button> and keep the file somewhere safe (like your team drive).';
+  } else b.style.display='none';
+}
+function doBackup(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'})); a.download='portfolio-'+(S.team.number||'team')+'.json'; a.click(); try{localStorage.setItem(BK,String(Date.now()))}catch{} updateBanner(); const i=document.getElementById('savedInd'); if(i) i.textContent='✓ Backup downloaded. Check your Downloads folder'; }
+function save(){ let ok=true; try{localStorage.setItem(KEY,JSON.stringify(S))}catch{ok=false}
+  const i=document.getElementById('savedInd'); if(i){ const t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}); i.textContent=ok?'✓ Saved in this browser at '+t:'⚠ Could not save (private window or storage full). Use Save backup!'; }
+  updateBanner(); }
 function sd(id){ return S.sections[id] ||= {t:[],images:0,rows:[],options:[],criteria:[],scores:{}} }
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const wc=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
@@ -351,7 +370,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest('button,[data-vi
   if('addcrit' in t.dataset){ d.criteria.push({n:'',w:3}); save(); return render(); }
   if(t.dataset.delcrit!==undefined){ const k=+t.dataset.delcrit; d.criteria.splice(k,1); const ns={}; Object.entries(d.scores).forEach(([key,v])=>{const [a,b]=key.split('-').map(Number); if(a<k) ns[key]=v; else if(a>k) ns[(a-1)+'-'+b]=v;}); d.scores=ns; save(); return render(); }
   if(t.dataset.ai) return askAI(t.dataset.ai);
-  if(t.id==='exportJson'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'})); a.download=`portfolio-${S.team.number||'team'}.json`; a.click(); }
+  if(t.id==='exportJson'||(t.closest&&t.closest('[data-backup]'))){ if(t.closest&&t.closest('[data-backup]')) e.preventDefault&&e.preventDefault(); doBackup(); }
   if(t.id==='importBtn') $('#importFile').click();
 });
 $('#importFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(x=>{ try{ S=Object.assign(blank(),JSON.parse(x)); save(); render(); }catch{ alert('That file is not a valid backup.'); } }); });
@@ -412,7 +431,7 @@ async function askAI(id){ const s=SEC[id], d=sd(id), box=$('#aibox');
     box.innerHTML=`<div class="ai"><b>💬 Judge-coach feedback</b> <span class="hint">(questions to think about — you write the portfolio)</span><pre>${esc(text)}</pre></div>`;
   }catch(e){ clearTimeout(to); box.innerHTML='<div class="ai">'+esc(e.name==='AbortError'?'The feedback request timed out. Please try again.':(e.message||'Could not reach the AI service.'))+'</div>'; } }
 
-render();
+render(); updateBanner();
 </script>
 </body>
 </html>
