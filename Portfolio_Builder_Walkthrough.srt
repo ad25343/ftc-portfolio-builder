@@ -1,0 +1,159 @@
+1
+00:00:00,400 --> 00:00:03,400
+Welcome to the FTC Portfolio Builder.
+
+2
+00:00:03,500 --> 00:00:06,500
+This is a free guide for building your engineering portfolio.
+
+3
+00:00:07,400 --> 00:00:10,400
+Open the site in any browser. There is nothing to install and no account to make.
+
+4
+00:00:10,500 --> 00:00:13,500
+The sections you will fill in are listed on the left.
+
+5
+00:00:14,400 --> 00:00:16,367
+Type your answers in your own words.
+
+6
+00:00:16,467 --> 00:00:18,433
+The top bar shows when your work was saved.
+
+7
+00:00:18,533 --> 00:00:20,500
+The yellow warning is a reminder to make a backup.
+
+8
+00:00:21,400 --> 00:00:24,400
+Every section asks the questions judges look for.
+
+9
+00:00:24,500 --> 00:00:27,500
+Hints under each question tell you what to include.
+
+10
+00:00:28,400 --> 00:00:31,400
+Add your options and criteria, then score each one.
+
+11
+00:00:31,500 --> 00:00:34,500
+The weighted totals update as you type, so you can explain your choice.
+
+12
+00:00:35,400 --> 00:00:38,400
+For the Control Award, list each control component.
+
+13
+00:00:38,500 --> 00:00:41,500
+Say what challenge it solves and which sensor gives it feedback.
+
+14
+00:00:42,400 --> 00:00:45,400
+Keep a dated season log.
+
+15
+00:00:45,500 --> 00:00:48,500
+Judges only count work since January 1, 2026.
+
+16
+00:00:49,400 --> 00:00:51,367
+AI feedback is optional.
+
+17
+00:00:51,467 --> 00:00:53,433
+Pick Gemini, Claude or OpenAI and paste your own key.
+
+18
+00:00:53,533 --> 00:00:55,500
+The AI asks questions. You write the portfolio.
+
+19
+00:00:56,400 --> 00:00:59,400
+Award Coverage shows how much of each award your answers cover.
+
+20
+00:00:59,500 --> 00:01:02,500
+Items marked required count double.
+
+21
+00:01:03,400 --> 00:01:06,400
+The Rules Check looks for problems before you print.
+
+22
+00:01:06,500 --> 00:01:09,500
+Page count, dates, emails, links and student names.
+
+23
+00:01:10,400 --> 00:01:16,500
+Your answers become a print-ready portfolio as you write.
+
+24
+00:01:17,400 --> 00:01:20,400
+When you are ready, click Print, then Save as PDF.
+
+25
+00:01:20,500 --> 00:01:23,500
+Choose US Letter, and tick the AI box if you used any AI help.
+
+26
+00:01:24,400 --> 00:01:26,367
+Your work is saved only in this browser.
+
+27
+00:01:26,467 --> 00:01:28,433
+Click Save backup, keep the file somewhere safe,
+
+28
+00:01:28,533 --> 00:01:30,500
+and use Load to restore it on any computer.
+
+29
+00:01:31,400 --> 00:01:33,367
+Here is what a finished portfolio can look like.
+
+30
+00:01:33,467 --> 00:01:35,433
+This sample is marked SAMPLE on every page.
+
+31
+00:01:35,533 --> 00:01:37,500
+It has a cover and 15 content pages.
+
+32
+00:01:38,400 --> 00:01:41,400
+A decision matrix with a chart,
+
+33
+00:01:41,500 --> 00:01:44,500
+and a clear explanation of the choice.
+
+34
+00:01:45,400 --> 00:01:51,500
+Math plus testing: the graph shows the best launcher speed.
+
+35
+00:01:52,400 --> 00:01:55,400
+Dashed frames show where your own photos, CAD and sketches go.
+
+36
+00:01:55,500 --> 00:01:58,500
+Caption every picture.
+
+37
+00:01:59,400 --> 00:02:02,400
+Control and software: a components table, reliability data,
+
+38
+00:02:02,500 --> 00:02:05,500
+and what the team learned.
+
+39
+00:02:06,400 --> 00:02:09,400
+Free for every team.
+
+40
+00:02:09,500 --> 00:02:12,500
+Your work stays in your browser.

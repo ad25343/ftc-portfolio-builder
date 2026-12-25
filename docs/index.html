@@ -307,7 +307,7 @@ function viewBuild(){ const s=SEC[S.current], d=sd(s.id);
   if(s.type==='matrix') h+=matrixHtml(s,d)+s.prompts.map((p,i)=>promptHtml(s,d,p,i)).join('');
   if(s.type==='table') h+=tableHtml(s,d)+s.prompts.map((p,i)=>promptHtml(s,d,p,i)).join('');
   if(s.type==='timeline') h+=timelineHtml(s,d);
-  h+=`<div class="row" style="margin-top:16px;align-items:end"><div><label class="q" style="margin-top:0">Pages of images/CAD/charts in this section</label><div class="hint">Each full page of visuals counts toward your 15-page limit.</div><input type="number" min="0" max="15" data-images="${s.id}" value="${+d.images||0}"></div>
+  h+=`<div class="row" style="margin-top:16px;align-items:end"><div><label class="q" style="margin-top:0">Pages of images/CAD/charts in this section</label><div class="hint">Add photos, CAD, sketches and charts, and caption every picture with what it shows. Each full page of visuals counts toward your 15-page limit.</div><input type="number" min="0" max="15" data-images="${s.id}" value="${+d.images||0}"></div>
     <div style="flex:2;text-align:right">${s.prompts.length&&s.type!=='timeline'?`<button class="btn warn" data-ai="${s.id}">✨ Get feedback on this section</button>`:''}</div></div><div id="aikeybox" style="margin-top:6px"></div><div id="aibox"></div></div>`;
   const i=SECTIONS.findIndex(x=>x.id===s.id); h+=`<div style="display:flex;justify-content:space-between;margin-bottom:20px"><button class="btn sec" data-go="${SECTIONS[i-1]?.id||''}" ${i?'':'disabled'}>← Back</button><button class="btn" data-go="${SECTIONS[i+1]?.id||''}" ${SECTIONS[i+1]?'':'disabled'}>Next →</button></div>`;
   return h; }
