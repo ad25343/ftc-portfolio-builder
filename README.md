@@ -6,6 +6,13 @@ A free website that walks your team through building your FIRST Tech Challenge e
 
 No account. No download. No cost.
 
+### Watch and download
+- **Watch the 2-minute walkthrough:** [Portfolio_Builder_Walkthrough.mp4](Portfolio_Builder_Walkthrough.mp4) (subtitles: [.srt file](Portfolio_Builder_Walkthrough.srt))
+- **See a finished example:** [Sample_Portfolio.pdf](Sample_Portfolio.pdf) (a fictional team: cover plus 15 pages)
+- **Plan on paper first:** [Portfolio_Questions_by_Category.pdf](Portfolio_Questions_by_Category.pdf) (every question, grouped by award category)
+
+On GitHub, click a file name, then the download icon (or "View raw") to save it.
+
 ---
 
 ## How to use it (students start here)
