@@ -1,0 +1,8 @@
+{
+  "name": "ftc-portfolio-builder",
+  "version": "1.0.0",
+  "description": "Guided engineering portfolio builder for FIRST Tech Challenge teams",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

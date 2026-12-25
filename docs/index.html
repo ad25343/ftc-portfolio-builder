@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>FTC Portfolio Builder</title>
+<style>
+  :root{--navy:#003057;--blue:#005BAA;--orange:#F7941D;--green:#16A34A;--red:#DC2626;--amber:#D97706;
+        --bg:#F4F7FA;--card:#fff;--line:#DCE3EA;--ink:#14212E;--muted:#5B6B7B}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{margin:0;font-size:18px} header .sub{opacity:.75;font-size:12px}
+  .tabs{display:flex;gap:4px;margin-left:auto}
+  .tabs button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:600}
+  .tabs button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+  .layout{display:grid;grid-template-columns:260px 1fr;gap:16px;padding:16px;max-width:1300px;margin:0 auto}
+  aside{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;align-self:start;position:sticky;top:12px}
+  aside h3{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:8px 8px 6px}
+  .nav{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:8px;border-radius:8px;cursor:pointer;font-size:13px}
+  .nav:hover{background:#EEF3F8} .nav.on{background:#E3EEF9;font-weight:700}
+  .dot{width:10px;height:10px;border-radius:50%;background:#CBD5E1;flex:none}
+  .dot.part{background:var(--amber)} .dot.done{background:var(--green)}
+  .budget{margin:10px 8px 4px;font-size:12px}
+  .bar{height:8px;background:#E2E8F0;border-radius:6px;overflow:hidden;margin-top:4px}
+  .bar>i{display:block;height:100%;background:var(--green)} .bar.over>i{background:var(--red)}
+  main{min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+  .card h2{margin:0 0 4px;font-size:20px} .card .lead{color:var(--muted);margin:0 0 12px}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:#E3EEF9;color:var(--blue)}
+  .tag.req{background:#FEF3C7;color:#92400E}
+  label.q{display:block;font-weight:700;margin:14px 0 2px}
+  .hint{font-size:12px;color:var(--muted);margin-bottom:5px}
+  textarea,input[type=text],input[type=date],input[type=number]{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;background:#fff}
+  textarea{min-height:92px;resize:vertical;line-height:1.45}
+  textarea:focus,input:focus{outline:2px solid #9CC4E8;border-color:var(--blue)}
+  .wc{font-size:11px;color:var(--muted);text-align:right}
+  .row{display:flex;gap:10px;flex-wrap:wrap} .row>*{flex:1;min-width:140px}
+  table.t{width:100%;border-collapse:collapse;margin:6px 0}
+  table.t th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:left;padding:4px}
+  table.t td{padding:3px;vertical-align:top}
+  table.t td input{padding:7px 8px}
+  .btn{border:0;background:var(--blue);color:#fff;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+  .btn.sec{background:#E3EEF9;color:var(--blue)} .btn.warn{background:var(--orange)} .btn.sm{padding:5px 10px;font-size:12px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .x{background:transparent;border:0;color:var(--red);cursor:pointer;font-size:16px}
+  .ai{border:1px dashed #9CC4E8;background:#F5FAFF;border-radius:10px;padding:12px;margin-top:16px}
+  .ai pre{white-space:pre-wrap;font:inherit;margin:8px 0 0}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+  .aw h3{margin:0 0 2px;font-size:16px} .pct{font-weight:800;font-size:22px}
+  ul.crit{list-style:none;padding:0;margin:8px 0 0} ul.crit li{display:flex;gap:8px;padding:4px 0;font-size:13px}
+  .ck{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #CBD5E1;text-align:center;font-size:11px;line-height:14px;color:#fff}
+  .ck.ok{background:var(--green);border-color:var(--green)}
+  .chk{display:flex;gap:10px;padding:8px 10px;border-radius:8px;margin:6px 0}
+  .chk.ok{background:#ECFDF5} .chk.bad{background:#FEF2F2} .chk.warn{background:#FFFBEB}
+  .notice{background:#FFFBEB;border:1px solid #FCD34D;color:#78350F;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+  /* Preview / print */
+  .doc{background:#fff;width:8.5in;max-width:100%;margin:0 auto;padding:.75in;border:1px solid var(--line);box-shadow:0 2px 14px rgba(0,0,0,.08);font-family:Georgia,'Times New Roman',serif;font-size:11pt;line-height:1.45}
+  .doc h1{font-size:26pt;margin:0 0 6pt;color:var(--navy)} .doc h2{font-size:15pt;color:var(--navy);border-bottom:2px solid var(--orange);padding-bottom:3pt;margin:22pt 0 8pt}
+  .doc h3{font-size:11.5pt;margin:12pt 0 3pt} .doc p{margin:0 0 6pt;white-space:pre-wrap}
+  .doc table{border-collapse:collapse;width:100%;font-size:10.5pt;margin:6pt 0} .doc th,.doc td{border:1px solid #888;padding:4pt 6pt;text-align:left;vertical-align:top}
+  .doc th{background:#E8EEF4} .doc .cover{text-align:center;padding:2.2in 0 2in;page-break-after:always}
+  .doc .cover .num{font-size:60pt;font-weight:800;color:var(--blue);font-family:system-ui,sans-serif}
+  .doc .cr{font-size:10pt;color:#444;margin-top:18pt;border-top:1px solid #aaa;padding-top:6pt}
+  .hide{display:none!important}
+  @media(max-width:860px){.layout{grid-template-columns:1fr}aside{position:static}}
+  @page{size:letter;margin:.6in}
+  @media print{
+    body{background:#fff} header,aside,.noprint{display:none!important}
+    .layout{display:block;padding:0;max-width:none} .doc{border:0;box-shadow:none;padding:0;width:auto}
+    h2{break-after:avoid} table,tr{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🧠 FTC Portfolio Builder</h1><div class="sub">Guided by the official 2026–27 judging rules · Your work saves in this browser</div></div>
+  <div class="tabs">
+    <button data-view="build" class="on">✏️ Build</button>
+    <button data-view="coverage">🎯 Award Coverage</button>
+    <button data-view="check">✅ Rules Check</button>
+    <button data-view="preview">📄 Preview &amp; Export</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <h3>Sections</h3>
+    <div id="nav"></div>
+    <div class="budget" id="budget"></div>
+    <h3>Backup</h3>
+    <div style="padding:0 8px 8px;display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn sec sm" id="exportJson">⬇ Save backup</button>
+      <button class="btn sec sm" id="importBtn">⬆ Load</button>
+      <input type="file" id="importFile" accept=".json" class="hide">
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<script>
+// ═══════════════ CONTENT: sections, prompts, awards (from FTC Competition Manual §6, TU06) ═══════════════
+const SECTIONS = [
+  { id:'team', icon:'👥', title:'Team Overview', awards:['Inspire','Sustain','Connect','Reach'],
+    lead:'Introduce your team and how it works. Use first names and last initial only (e.g. “Maya R.”).',
+    prompts:[
+      ['Who is on our team and what does each person do?','Roles, sub-teams (build, code, outreach, business). First name + last initial only.'],
+      ['What were our goals this season?','Competition goals AND learning goals. How did you decide them?'],
+      ['How do we organize and make decisions?','Meetings, who leads, how you resolve disagreements, how you include everyone.'],
+    ]},
+  { id:'process', icon:'🔁', title:'Engineering Process', awards:['Think'],
+    lead:'Show your engineering process in action: problem → ideas → build/test → results → improve.',
+    prompts:[
+      ['What problem were we trying to solve?','Pick a real BioBuzz challenge (e.g. tipping the HIVE, loading POLLEN/NECTAR, owning a FLOWER).'],
+      ['What ideas did we try, and what did we prototype?','Sketches, CAD, cardboard/3D-print prototypes. Say what you built, not just what you thought.'],
+      ['How did we test, and what numbers or results did we get?','Cycle times, success rates, # of tests. Evidence beats opinion.'],
+      ['What did we change because of the results?','Show the loop: test → learn → redesign.'],
+    ]},
+  { id:'lessons', icon:'💡', title:'Lessons Learned', awards:['Think'],
+    lead:'Judges love honest failures. Show what went wrong and how it improved your robot.',
+    prompts:[
+      ['What didn’t work the first time?','Be specific: a mechanism that jammed, code that failed in matches, a bad assumption.'],
+      ['What did we learn from it?','The root cause, not just the symptom.'],
+      ['How did we apply that lesson to the robot’s design?','Point to the exact change you made afterward.'],
+    ]},
+  { id:'choices', icon:'⚖️', title:'Comparing Choices', awards:['Think'], type:'matrix',
+    lead:'Show how you compared different ideas and why you chose one. Score each option against criteria that matter to your strategy.',
+    prompts:[['Why did we choose the winner?','Explain the result in your own words, including any trade-offs you accepted.']]},
+  { id:'math', icon:'📐', title:'Math Choices', awards:['Think'],
+    lead:'Show how math drove a design or programming decision.',
+    prompts:[
+      ['What did we calculate?','Gear ratios, launch angles/velocity, motor speed/torque, battery use, odometry, scoring probabilities…'],
+      ['How did the numbers change our design or code?','Show the calculation and the decision it led to.'],
+    ]},
+  { id:'robot', icon:'🤖', title:'Robot Design', awards:['Innovate','Design'],
+    lead:'Describe your whole robot and what makes it special. Innovate looks at a creative, reliable mechanism; Design looks at the whole robot’s form and function.',
+    prompts:[
+      ['Describe the robot and how it fits our game strategy.','Overall design, drivetrain, scoring mechanisms. What is the plan for a BioBuzz match? Show the engineering work behind it.'],
+      ['What is our most creative or original mechanism, and why is it unique?','Innovate: the “why didn’t others think of this?” part. Inspiration + how it works.'],
+      ['How do we know it is stable and reliable in matches?','Innovate: must help you reach game goals most of the time (not necessarily every match).'],
+      ['What risks did the design have, and how did we reduce them?','Innovate (encouraged): unusual designs involve risk.'],
+      ['How is the robot elegant, efficient, and easy to maintain?','Design: simple to build and operate, practical to repair, clean wiring/cable management, appearance.'],
+      ['Why did we make these design choices?','Design: inspiration and function behind decisions, tied to the game strategy.'],
+    ]},
+  { id:'control', icon:'🎛️', title:'Control & Software', awards:['Control'], type:'table',
+    lead:'Control requires a portfolio summary of your hardware/software control components. A summary is enough — no full code needed.',
+    prompts:[
+      ['How do we use sensors/feedback to control the robot?','Control (required): at least one solution using external feedback (vision, odometry, distance, IMU, color) that improves performance.'],
+      ['How reliable is it, and how could it be improved?','Control (encouraged): works in most matches; show data or how you would improve it.'],
+      ['What did we learn using the engineering process on control?','Control (encouraged): sensors, hardware, algorithms, or a combination.'],
+    ]},
+  { id:'outreach', icon:'🌱', title:'Outreach & Recruiting', awards:['Reach'],
+    lead:'Reach recognizes bringing NEW people into FIRST. A portfolio isn’t required, but it helps you stay organized.',
+    prompts:[
+      ['What were our outreach objectives?','What did you want to achieve and for whom?'],
+      ['What was our strategy, and how does it grow the FIRST community?','Planning: why these activities, how they build lasting participation.'],
+      ['Who did we recruit that was new to FIRST?','Teams, coaches, mentors, or volunteers not previously in FIRST. Use numbers; sustained outreach counts more than one-offs.'],
+      ['How do we promote FIRST and improve our outreach over time?','Ambassador work, social media, materials you created and improved.'],
+    ]},
+  { id:'sustain', icon:'♻️', title:'Sustainability Plan', awards:['Sustain'],
+    lead:'Show your team can continue and grow after current members leave.',
+    prompts:[
+      ['What is our financial plan?','Budget, fundraising, sponsors, grants.'],
+      ['How do we plan our season and long-term goals?','Season calendar, multi-year objectives.'],
+      ['How do we make sure the team continues for years?','Recruiting younger members, mentors, equipment/knowledge handoff.'],
+      ['How do we measure, review, and track progress on this plan?','Required: project management — tools, check-ins, metrics.'],
+      ['How do we prepare future student leaders?','Defined roles and a process for developing leaders.'],
+      ['What risks or constraints do we face, and how do we adapt?','Lost mentor, funding gap, graduating seniors… and your mitigation.'],
+    ]},
+  { id:'connect', icon:'🔗', title:'Professional Development & Partners', awards:['Connect'],
+    lead:'Connect rewards a clear plan for growing your members’ skills with help from the STEM community.',
+    prompts:[
+      ['What are our learning goals as a team?','Required: skills members want to develop (CAD, machining, programming, business…).'],
+      ['What steps have we taken or will we take to reach those goals?','Required: workshops, mentors, site visits, training, deadlines.'],
+      ['Which STEM professionals or organizations have we built relationships with?','Networking: in-person or virtual, ongoing, meaningful — beyond sponsorship money.'],
+      ['How do we work with the engineering community?','Collaboration: mentoring, knowledge sharing, technical guidance, joint activities.'],
+    ]},
+  { id:'timeline', icon:'🗓️', title:'Season Log', awards:['Think','Inspire'], type:'timeline',
+    lead:'A dated log of key events. Judges only consider work since January 1, 2026.',
+    prompts:[]},
+];
+const SEC = Object.fromEntries(SECTIONS.map(s=>[s.id,s]));
+
+// ═══════════════ STATE ═══════════════
+const KEY='ftc_portfolio_v1';
+const blank=()=>({ team:{number:'',name:'',school:'',season:'2026–27 BioBuzz',tagline:''}, ai:{used:false,note:'Portfolio created by Team XXXXX and an AI assistant used for feedback only.'},
+  sections:{}, view:'build', current:'team' });
+let S; try{ S=JSON.parse(localStorage.getItem(KEY)) } catch{}
+S = Object.assign(blank(), S||{});
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S))}catch{} }
+function sd(id){ return S.sections[id] ||= {t:[],images:0,rows:[],options:[],criteria:[],scores:{}} }
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wc=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
+
+// ═══════════════ METRICS ═══════════════
+function secWords(id){ const d=sd(id); let w=(d.t||[]).reduce((a,t)=>a+wc(t),0);
+  (d.rows||[]).forEach(r=>{ w+=Object.values(r).reduce((a,v)=>a+(typeof v==='string'?wc(v):0),0) }); return w; }
+function secPages(id){ const d=sd(id); const w=secWords(id); const extra=(SEC[id].type==='matrix'&&d.options.length?0.4:0)+(SEC[id].type==='table'&&d.rows.length?0.4:0);
+  if(!w && !d.images) return 0; return Math.ceil((w/380)+extra) + (+d.images||0); }
+function totalPages(){ return SECTIONS.reduce((a,s)=>a+secPages(s.id),0); }
+const pw=(id,i)=>wc(sd(id).t[i]);
+const rowsDone=id=>sd(id).rows.filter(r=>Object.values(r).filter(v=>String(v||'').trim()).length>=3).length;
+function secStatus(id){ const s=SEC[id], d=sd(id);
+  if(s.type==='matrix'){ const no=d.options.filter(o=>String(o).trim()).length, nc=d.criteria.filter(c=>String(c.n).trim()).length, sc=Object.values(d.scores).filter(v=>v!=='').length;
+    const ok=no>=2&&nc>=2&&sc>=4; return ok&&pw(id,0)>=15?'done':(no||nc||pw(id,0)?'part':'none'); }
+  if(s.type==='table'){ const n=rowsDone(id), p=s.prompts.filter((_,i)=>pw(id,i)>=20).length; return n>=1&&p>=2?'done':(n||secWords(id)?'part':'none'); }
+  if(s.type==='timeline'){ const n=d.rows.filter(r=>String(r.e||'').trim()).length; return n>=5?'done':n?'part':'none'; }
+  const total=s.prompts.length, ok=s.prompts.filter((_,i)=>pw(id,i)>=20).length;
+  return ok===total?'done':(secWords(id)?'part':'none'); }
+
+// AWARDS: each criterion {t, req, ok:()=>bool}
+const A=(id,i)=>pw(id,i);
+const AWARDS=[
+ {name:'Think',icon:'🧠',portfolio:'Portfolio REQUIRED',crit:[
+   {t:'Submit a portfolio with at least ONE of the four topics below',req:1,ok:()=>['process','lessons','choices','math'].some(id=>secStatus(id)!=='none')},
+   {t:'Evidence of the engineering process',ok:()=>secStatus('process')==='done'},
+   {t:'Lessons learned and applied to the robot design',ok:()=>secStatus('lessons')==='done'},
+   {t:'Comparing choices — why one idea over another',ok:()=>secStatus('choices')==='done'},
+   {t:'Math used to make robot/programming decisions',ok:()=>secStatus('math')==='done'},
+   {t:'Information is easy to read and easy to find (see Rules Check)',ok:()=>rulesIssues().filter(r=>r.lvl==='bad').length===0&&totalPages()>0}]},
+ {name:'Innovate',icon:'💡',portfolio:'Portfolio not required',crit:[
+   {t:'Show examples of engineering work explaining how the design developed',req:1,ok:()=>A('robot',0)>=30},
+   {t:'Robot or mechanism is creative, unique, or both',req:1,ok:()=>A('robot',1)>=25},
+   {t:'Design is stable and reliable — helps reach game goals most of the time',req:1,ok:()=>A('robot',2)>=20},
+   {t:'Explain risks and how you reduced them',ok:()=>A('robot',3)>=15}]},
+ {name:'Control',icon:'🎛️',portfolio:'Portfolio REQUIRED',crit:[
+   {t:'Portfolio lists each control component, the challenge it solves, and its function',req:1,ok:()=>rowsDone('control')>=1},
+   {t:'At least one solution uses external feedback (sensors/vision/odometry) to improve performance',req:1,ok:()=>A('control',0)>=25},
+   {t:'Works consistently in most matches; explain reliability/improvements',ok:()=>A('control',1)>=20},
+   {t:'Describe what you learned using the engineering process',ok:()=>A('control',2)>=20}]},
+ {name:'Design',icon:'✏️',portfolio:'Portfolio not required',crit:[
+   {t:'Robot is elegant, efficient, and/or practical to maintain',req:1,ok:()=>A('robot',4)>=25},
+   {t:'Judges consider the ENTIRE robot or the full design process — not one component',req:1,ok:()=>A('robot',0)>=30},
+   {t:'Clear reasons behind design choices',ok:()=>A('robot',5)>=20},
+   {t:'Design works consistently and fits your game strategy',ok:()=>A('robot',2)>=20&&A('robot',0)>=30}]},
+ {name:'Reach',icon:'🌱',portfolio:'Portfolio not required',crit:[
+   {t:'Explain outreach objectives, strategy, and how it grows FIRST',req:1,ok:()=>A('outreach',0)>=20&&A('outreach',1)>=20},
+   {t:'Recruited new teams, coaches, mentors, or volunteers not previously in FIRST',req:1,ok:()=>A('outreach',2)>=20},
+   {t:'Ambassador for FIRST; creative, improving outreach materials',ok:()=>A('outreach',3)>=20}]},
+ {name:'Sustain',icon:'♻️',portfolio:'Portfolio not required',crit:[
+   {t:'Plan for long-term success (financial, season planning, and/or long-term objectives)',req:1,ok:()=>[0,1,2].some(i=>A('sustain',i)>=25)},
+   {t:'Explain how you measure, review, and track progress on the plan',req:1,ok:()=>A('sustain',3)>=20},
+   {t:'Defined roles and a process to prepare future student leaders',ok:()=>A('sustain',4)>=20},
+   {t:'Identify risks, mitigation, and how you adapt',ok:()=>A('sustain',5)>=20}]},
+ {name:'Connect',icon:'🔗',portfolio:'Portfolio not required',crit:[
+   {t:'Plan for developing member skills: learning goals AND steps taken to reach them',req:1,ok:()=>A('connect',0)>=20&&A('connect',1)>=20},
+   {t:'Meaningful relationships with STEM professionals (networking)',ok:()=>A('connect',2)>=20},
+   {t:'Active collaboration with the engineering community',ok:()=>A('connect',3)>=20}]},
+];
+function awardPct(a){ const c=a.crit; let got=0,tot=0; c.forEach(x=>{const w=x.req?2:1; tot+=w; if(x.ok()) got+=w;}); return Math.round(got/tot*100); }
+function awardReady(a){ return a.crit.filter(x=>x.req).every(x=>x.ok()); }
+function inspireInfo(){ const p=n=>awardPct(AWARDS.find(a=>a.name===n));
+  const mci=Math.max(p('Innovate'),p('Control'),p('Design')), ta=Math.max(p('Reach'),p('Sustain'),p('Connect')), th=p('Think');
+  return {mci,ta,th,ok:mci>=60&&ta>=60&&th>=60&&totalPages()>0}; }
+
+// ═══════════════ RULES CHECK ═══════════════
+function allText(){ let t=''; SECTIONS.forEach(s=>{const d=sd(s.id); t+=' '+(d.t||[]).join(' '); (d.rows||[]).forEach(r=>t+=' '+Object.values(r).join(' ')); }); return t; }
+function rulesIssues(){ const r=[]; const T=allText(), tp=totalPages();
+  r.push(!S.team.number.trim()?{lvl:'bad',t:'Cover page needs your team number (judges use it to identify your portfolio — missing it can disqualify it).'}:{lvl:'ok',t:'Cover page has a team number.'});
+  r.push(tp>15?{lvl:'bad',t:`Estimated ${tp} content pages — the limit is 15. Anything past page 15 is not reviewed (A201.B).`}:
+         tp>=13?{lvl:'warn',t:`Estimated ${tp} of 15 pages — close to the limit.`}:{lvl:'ok',t:`Estimated ${tp} of 15 content pages.`});
+  const old=SECTIONS.flatMap(s=>sd(s.id).rows||[]).filter(x=>x.date&&x.date<'2026-01-01');
+  r.push(old.length?{lvl:'bad',t:`${old.length} season-log entr${old.length>1?'ies are':'y is'} dated before Jan 1, 2026. Only progress since then counts (A201.E).`}:{lvl:'ok',t:'All dated events are on/after Jan 1, 2026.'});
+  const pii=(T.match(/[\w.+-]+@[\w-]+\.[\w.]+/g)||[]).length+(T.match(/\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/g)||[]).length;
+  r.push(pii?{lvl:'bad',t:'Looks like an email address or phone number is in the text — remove personal info (student privacy).'}:{lvl:'ok',t:'No emails or phone numbers detected.'});
+  r.push({lvl:'warn',t:'Student names: use first name + last initial only. Photos are OK, but never full names.'});
+  const links=(T.match(/https?:\/\/\S+|www\.\S+/gi)||[]).length;
+  r.push(links?{lvl:'warn',t:`${links} link(s) found. Judges will NOT click links or videos — put everything they need directly in the portfolio.`}:{lvl:'ok',t:'No links in the text (judges cannot click them anyway).'});
+  r.push(S.ai.used?(S.ai.note.trim()?{lvl:'ok',t:'AI use is credited in a footnote on the cover/last page.'}:{lvl:'bad',t:'You marked AI use — add a footnote credit.'}):{lvl:'ok',t:'AI use: none declared. (If you used AI, tick the box in Preview & Export.)'});
+  r.push({lvl:'warn',t:'Readability: use fonts of at least 10 pt and high-contrast text. The preview uses 11 pt. Check any text you put on images.'});
+  r.push({lvl:'warn',t:'Format: US Letter or A4, under 15 MB, 1 cover page + up to 15 content pages. Bring a printed copy to your Initial Interview unless told otherwise.'});
+  return r; }
+
+// ═══════════════ RENDER ═══════════════
+const $=s=>document.querySelector(s);
+function nav(){ $('#nav').innerHTML=SECTIONS.map(s=>`<button class="nav ${S.current===s.id&&S.view==='build'?'on':''}" data-sec="${s.id}"><span class="dot ${secStatus(s.id)==='done'?'done':secStatus(s.id)==='part'?'part':''}"></span>${s.icon} ${s.title}<span style="margin-left:auto;font-size:11px;color:var(--muted)">${secPages(s.id)?secPages(s.id)+'p':''}</span></button>`).join('');
+  const tp=totalPages(); $('#budget').innerHTML=`<b>Page budget</b>: ${tp} / 15<div class="bar ${tp>15?'over':''}"><i style="width:${Math.min(100,tp/15*100)}%"></i></div><div style="color:var(--muted);margin-top:3px">Estimated from word count (~380 words/page) + images you add.</div>`;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===S.view)); }
+
+function viewBuild(){ const s=SEC[S.current], d=sd(s.id);
+  let h=`<div class="card"><div class="tags">${s.awards.map(a=>`<span class="tag">${a}</span>`).join('')}</div><h2>${s.icon} ${s.title}</h2><p class="lead">${s.lead}</p>`;
+  if(s.id==='team'){ h+=`<div class="row"><div><label class="q">Team number</label><input type="text" data-team="number" value="${esc(S.team.number)}" placeholder="e.g. 12345"></div><div><label class="q">Team name</label><input type="text" data-team="name" value="${esc(S.team.name)}"></div></div>
+    <div class="row"><div><label class="q">School / organization</label><input type="text" data-team="school" value="${esc(S.team.school)}"></div><div><label class="q">Motto / tagline <span class="hint">(optional)</span></label><input type="text" data-team="tagline" value="${esc(S.team.tagline)}"></div></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0 0">`; }
+  s.prompts.forEach((p,i)=>{ if(s.type==='matrix'||s.type==='table') return; h+=promptHtml(s,d,p,i); });
+  if(s.type==='matrix') h+=matrixHtml(s,d)+s.prompts.map((p,i)=>promptHtml(s,d,p,i)).join('');
+  if(s.type==='table') h+=tableHtml(s,d)+s.prompts.map((p,i)=>promptHtml(s,d,p,i)).join('');
+  if(s.type==='timeline') h+=timelineHtml(s,d);
+  h+=`<div class="row" style="margin-top:16px;align-items:end"><div><label class="q" style="margin-top:0">Pages of images/CAD/charts in this section</label><div class="hint">Each full page of visuals counts toward your 15-page limit.</div><input type="number" min="0" max="15" data-images="${s.id}" value="${+d.images||0}"></div>
+    <div style="flex:2;text-align:right">${s.prompts.length&&s.type!=='timeline'?`<button class="btn warn" data-ai="${s.id}">✨ Get feedback on this section</button>`:''}</div></div><div id="aikeybox" style="margin-top:6px"></div><div id="aibox"></div></div>`;
+  const i=SECTIONS.findIndex(x=>x.id===s.id); h+=`<div style="display:flex;justify-content:space-between;margin-bottom:20px"><button class="btn sec" data-go="${SECTIONS[i-1]?.id||''}" ${i?'':'disabled'}>← Back</button><button class="btn" data-go="${SECTIONS[i+1]?.id||''}" ${SECTIONS[i+1]?'':'disabled'}>Next →</button></div>`;
+  return h; }
+function promptHtml(s,d,p,i){ return `<label class="q">${esc(p[0])}</label><div class="hint">${esc(p[1])}</div><textarea data-sec="${s.id}" data-i="${i}">${esc(d.t[i]||'')}</textarea><div class="wc" id="wc-${s.id}-${i}">${wc(d.t[i])} words</div>`; }
+function matrixHtml(s,d){ const O=d.options,C=d.criteria; if(!O.length&&!C.length){O.push('','');C.push({n:'',w:3},{n:'',w:3});}
+  let h=`<div class="hint" style="margin-top:6px">Type your options (columns) and criteria (rows). Weight 1–5 shows importance; score each option 1–5.</div><div style="overflow:auto"><table class="t"><tr><th>Criterion</th><th style="width:70px">Weight</th>${O.map((o,j)=>`<th><input type="text" data-opt="${j}" value="${esc(o)}" placeholder="Option ${j+1}"></th>`).join('')}<th><button class="btn sec sm" data-addopt>+ option</button></th></tr>`;
+  C.forEach((c,k)=>{ h+=`<tr><td><input type="text" data-crit="${k}" data-f="n" value="${esc(c.n)}" placeholder="e.g. cycle time"></td><td><input type="number" min="1" max="5" data-crit="${k}" data-f="w" value="${c.w}"></td>${O.map((_,j)=>`<td><input type="number" min="1" max="5" data-score="${k}-${j}" value="${d.scores[k+'-'+j]??''}"></td>`).join('')}<td><button class="x" data-delcrit="${k}">✕</button></td></tr>`; });
+  h+=`<tr><td colspan="2"><b>Weighted total</b></td>${O.map((_,j)=>`<td id="tot-${j}" style="font-weight:800"></td>`).join('')}<td></td></tr></table></div><button class="btn sec sm" data-addcrit>+ criterion</button>`; return h; }
+function matrixTotals(){ const d=sd('choices'); d.options.forEach((_,j)=>{ let t=0; d.criteria.forEach((c,k)=>{ t+=(+c.w||0)*(+d.scores[k+'-'+j]||0); }); const el=document.getElementById('tot-'+j); if(el) el.textContent=t; }); }
+function tableHtml(s,d){ const R=d.rows; if(!R.length) R.push({});
+  return `<div class="hint" style="margin-top:6px">List each hardware or software control component. (A summary is enough.)</div><div style="overflow:auto"><table class="t"><tr><th>Component / system</th><th>Challenge it solves</th><th>What it does (function)</th><th>Feedback sensor used</th><th></th></tr>${R.map((r,k)=>`<tr>${['c','ch','f','sn'].map(f=>`<td><input type="text" data-row="${k}" data-f="${f}" value="${esc(r[f]||'')}" placeholder="${{c:'e.g. Odometry pods',ch:'e.g. Drift in AUTO',f:'e.g. Tracks position in real time',sn:'e.g. 2 dead wheels + IMU'}[f]}"></td>`).join('')}<td><button class="x" data-delrow="${k}">✕</button></td></tr>`).join('')}</table></div><button class="btn sec sm" data-addrow>+ component</button>`; }
+function timelineHtml(s,d){ const R=d.rows; if(!R.length) R.push({date:'',e:'',l:''});
+  return `<div style="overflow:auto"><table class="t"><tr><th style="width:140px">Date</th><th>What happened</th><th>What we learned / result</th><th></th></tr>${R.map((r,k)=>`<tr><td><input type="date" data-row="${k}" data-f="date" min="2026-01-01" value="${esc(r.date||'')}"></td><td><input type="text" data-row="${k}" data-f="e" value="${esc(r.e||'')}"></td><td><input type="text" data-row="${k}" data-f="l" value="${esc(r.l||'')}"></td><td><button class="x" data-delrow="${k}">✕</button></td></tr>`).join('')}</table></div><button class="btn sec sm" data-addrow>+ event</button>`; }
+
+function viewCoverage(){ const ins=inspireInfo();
+  let h=`<div class="notice">Rules (manual §6): a team can win only <b>one</b> judged award per event, and you must complete an Initial Interview to be eligible. Percentages show how much of each award’s published criteria your portfolio currently covers — required items count double.</div>`;
+  h+=`<div class="card aw"><h3>⭐ Inspire Award</h3><div class="hint">Needs a portfolio plus a strong showing in Machine/Creativity/Innovation, Team Attributes, and Think.</div>
+   <ul class="crit"><li><span class="ck ${totalPages()>0?'ok':''}">${totalPages()>0?'✓':''}</span>Portfolio submitted (required)</li>
+   <li><span class="ck ${ins.mci>=60?'ok':''}">${ins.mci>=60?'✓':''}</span>Machine/Creativity/Innovation — best of Innovate, Control, Design: ${ins.mci}%</li>
+   <li><span class="ck ${ins.ta>=60?'ok':''}">${ins.ta>=60?'✓':''}</span>Team Attributes — best of Connect, Reach, Sustain: ${ins.ta}%</li>
+   <li><span class="ck ${ins.th>=60?'ok':''}">${ins.th>=60?'✓':''}</span>Think: ${ins.th}%</li></ul>
+   <div class="hint" style="margin-top:8px">Also required: positive, inclusive team where every member contributes, and the team can share its experiences with judges (shown in your interview). Inspire is only available in your home region.</div></div><div class="grid2">`;
+  AWARDS.forEach(a=>{ const p=awardPct(a); h+=`<div class="card aw"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${a.icon} ${a.name} Award</h3><span class="pct" style="color:${p>=80?'var(--green)':p>=40?'var(--amber)':'var(--red)'}">${p}%</span></div><div class="tags"><span class="tag ${/REQ/.test(a.portfolio)?'req':''}">${a.portfolio}</span>${awardReady(a)?'<span class="tag" style="background:#DCFCE7;color:#166534">All required items covered</span>':''}</div><div class="bar"><i style="width:${p}%"></i></div>
+   <ul class="crit">${a.crit.map(c=>`<li><span class="ck ${c.ok()?'ok':''}">${c.ok()?'✓':''}</span><span>${c.t}${c.req?' <b style="color:#92400E;font-size:11px">REQUIRED</b>':''}</span></li>`).join('')}</ul></div>`; });
+  return h+'</div>'; }
+
+function viewCheck(){ const r=rulesIssues(); const ic={ok:'✅',warn:'⚠️',bad:'❌'};
+  return `<div class="card"><h2>✅ Portfolio Rules Check</h2><p class="lead">Based on the official rules for team portfolios (A201–A202). Fix the red items first.</p>${r.map(x=>`<div class="chk ${x.lvl}"><span>${ic[x.lvl]}</span><span>${x.t}</span></div>`).join('')}</div>`; }
+
+function viewPreview(){
+  const T=S.team; let h=`<div class="noprint card"><h2>📄 Preview &amp; Export</h2><p class="lead">This is how your portfolio will print. Use <b>Print → Save as PDF</b> (US Letter). Check it is no more than 1 cover + 15 pages and under 15 MB.</p>
+   <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="aiUsed" ${S.ai.used?'checked':''} style="width:auto"> We used AI or research aids to help create this portfolio (must be credited)</label>
+   <div id="aiNoteWrap" class="${S.ai.used?'':'hide'}"><input type="text" id="aiNote" value="${esc(S.ai.note)}"></div>
+   <div style="margin-top:12px;display:flex;gap:8px"><button class="btn warn" onclick="window.print()">🖨 Print / Save as PDF</button></div></div>`;
+  h+=`<div class="doc"><div class="cover"><div class="num">${esc(T.number||'#####')}</div><h1>${esc(T.name||'Team Name')}</h1><div>${esc(T.school)}</div><div style="margin-top:10pt;font-style:italic">${esc(T.tagline)}</div><div style="margin-top:30pt;font-family:system-ui;font-weight:700">${esc(T.season)} · Engineering Portfolio</div></div>`;
+  SECTIONS.forEach(s=>{ const d=sd(s.id); if(s.id==='team'&&false) return; if(!secWords(s.id)&&!(s.type==='matrix'&&d.options.length)) return;
+    h+=`<h2>${s.title}</h2>`;
+    if(s.id==='choices'&&d.options.length){ h+=`<table><tr><th>Criterion</th><th>Weight</th>${d.options.map(o=>`<th>${esc(o)}</th>`).join('')}</tr>${d.criteria.map((c,k)=>`<tr><td>${esc(c.n)}</td><td>${esc(c.w)}</td>${d.options.map((_,j)=>`<td>${esc(d.scores[k+'-'+j]??'')}</td>`).join('')}</tr>`).join('')}<tr><th>Weighted total</th><th></th>${d.options.map((_,j)=>`<th>${d.criteria.reduce((a,c,k)=>a+(+c.w||0)*(+d.scores[k+'-'+j]||0),0)}</th>`).join('')}</tr></table>`; }
+    if(s.id==='control'&&d.rows.some(r=>r.c)){ h+=`<table><tr><th>Component</th><th>Challenge solved</th><th>Function</th><th>Feedback sensor</th></tr>${d.rows.filter(r=>r.c).map(r=>`<tr><td>${esc(r.c)}</td><td>${esc(r.ch)}</td><td>${esc(r.f)}</td><td>${esc(r.sn)}</td></tr>`).join('')}</table>`; }
+    if(s.id==='timeline'){ h+=`<table><tr><th>Date</th><th>Event</th><th>Result / lesson</th></tr>${d.rows.filter(r=>r.e).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.e)}</td><td>${esc(r.l)}</td></tr>`).join('')}</table>`; }
+    s.prompts.forEach((p,i)=>{ if(wc(d.t[i])) h+=`<h3>${esc(p[0])}</h3><p>${esc(d.t[i])}</p>`; });
+    if(+d.images) h+=`<p style="color:#888;font-style:italic;font-family:system-ui;font-size:10pt">[Reserve ${+d.images} page(s) here for images / CAD / charts — add them in your design tool before submitting]</p>`;
+  });
+  if(S.ai.used&&S.ai.note.trim()) h+=`<div class="cr">${esc(S.ai.note)}</div>`;
+  return h+'</div>'; }
+
+function render(){ nav(); const m=$('#main');
+  m.innerHTML = S.view==='build'?viewBuild():S.view==='coverage'?viewCoverage():S.view==='check'?viewCheck():viewPreview();
+  if(S.view==='build'&&S.current==='choices') matrixTotals();
+  if(S.view==='build') checkAI(); }
+
+// ═══════════════ EVENTS ═══════════════
+document.addEventListener('click',e=>{ const t=e.target.closest('button,[data-view]'); if(!t) return;
+  if(t.dataset.view){ S.view=t.dataset.view; save(); return render(); }
+  if(t.classList.contains('nav')){ S.current=t.dataset.sec; S.view='build'; save(); return render(); }
+  if(t.dataset.go){ S.current=t.dataset.go; save(); render(); window.scrollTo(0,0); return; }
+  const id=S.current, d=sd(id);
+  if('addrow' in t.dataset){ d.rows.push({}); save(); return render(); }
+  if(t.dataset.delrow!==undefined){ d.rows.splice(+t.dataset.delrow,1); save(); return render(); }
+  if('addopt' in t.dataset){ d.options.push(''); save(); return render(); }
+  if('addcrit' in t.dataset){ d.criteria.push({n:'',w:3}); save(); return render(); }
+  if(t.dataset.delcrit!==undefined){ const k=+t.dataset.delcrit; d.criteria.splice(k,1); const ns={}; Object.entries(d.scores).forEach(([key,v])=>{const [a,b]=key.split('-').map(Number); if(a<k) ns[key]=v; else if(a>k) ns[(a-1)+'-'+b]=v;}); d.scores=ns; save(); return render(); }
+  if(t.dataset.ai) return askAI(t.dataset.ai);
+  if(t.id==='exportJson'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'})); a.download=`portfolio-${S.team.number||'team'}.json`; a.click(); }
+  if(t.id==='importBtn') $('#importFile').click();
+});
+$('#importFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(x=>{ try{ S=Object.assign(blank(),JSON.parse(x)); save(); render(); }catch{ alert('That file is not a valid backup.'); } }); });
+document.addEventListener('input',e=>{ const t=e.target, id=S.current, d=sd(id);
+  if(t.id==='aiUsed'){ S.ai.used=t.checked; save(); return render(); }
+  if(t.id==='aiNote'){ S.ai.note=t.value; save(); return; }
+  if(t.dataset.team){ S.team[t.dataset.team]=t.value; }
+  else if(t.tagName==='TEXTAREA'){ d.t[+t.dataset.i]=t.value; const el=document.getElementById(`wc-${t.dataset.sec}-${t.dataset.i}`); if(el) el.textContent=wc(t.value)+' words'; }
+  else if(t.dataset.images){ sd(t.dataset.images).images=Math.max(0,+t.value||0); }
+  else if(t.dataset.opt!==undefined){ d.options[+t.dataset.opt]=t.value; }
+  else if(t.dataset.crit!==undefined){ d.criteria[+t.dataset.crit][t.dataset.f]=t.value; if(t.dataset.f==='w') matrixTotals(); }
+  else if(t.dataset.score){ d.scores[t.dataset.score]=t.value; matrixTotals(); }
+  else if(t.dataset.row!==undefined){ d.rows[+t.dataset.row][t.dataset.f]=t.value; }
+  save(); nav(); });
+
+// ═══════════════ AI FEEDBACK (feedback only — never writes for the team) ═══════════════
+let AI_ON=false, SERVER_AI=false;
+const PROV={
+  gemini:{name:'Google Gemini',link:'https://aistudio.google.com/app/apikey',note:'free tier available'},
+  claude:{name:'Anthropic Claude',link:'https://console.anthropic.com/settings/keys',note:'paid'},
+  openai:{name:'OpenAI',link:'https://platform.openai.com/api-keys',note:'paid'}};
+const AI_SYSTEM=`You are a supportive FIRST Tech Challenge judge-coach reviewing ONE section of a student engineering portfolio.
+RULES:
+- The portfolio must be the students' own work. NEVER write, rewrite, or draft portfolio text for them.
+- Give feedback only: what already meets the award criteria, what is missing or unclear, and 3-5 specific guiding questions that push the team to add evidence.
+- Judges only consider the current season, cannot click links, and cannot read tiny text. Remind the team of these only when relevant.
+- Be encouraging, concrete, and brief (under 250 words). Use short bullet lists.
+- Never ask for or repeat full student names (first name + last initial only).`;
+const ls=(k,v)=>{try{ if(v===undefined) return localStorage.getItem(k)||''; if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch{return ''}};
+const getProv=()=>ls('portfolio_ai_provider')||'gemini';
+const getKey=()=>ls('portfolio_ai_key_'+getProv());
+function aiButtons(){ document.querySelectorAll('[data-ai]').forEach(b=>{b.disabled=false;b.title='';b.textContent='✨ Get feedback on this section';});
+  const k=$('#aikeybox'); if(!k) return; if(SERVER_AI){k.innerHTML='';return;}
+  const p=getProv(), has=!!getKey();
+  k.innerHTML=`<span class="hint">AI feedback is optional. Provider: <select id="aiProv" style="width:auto;display:inline-block">${Object.entries(PROV).map(([id,v])=>`<option value="${id}" ${id===p?'selected':''}>${v.name}</option>`).join('')}</select>
+  ${has?`· key saved in this browser only · <a href="#" id="clearKey">remove</a>`:`· needs your own API key (${PROV[p].note}): <a href="${PROV[p].link}" target="_blank" rel="noopener">get one</a>, then paste it when you click the button. It stays in your browser.`}</span>`;
+  $('#aiProv').onchange=e=>{ls('portfolio_ai_provider',e.target.value);aiButtons();};
+  const c=$('#clearKey'); if(c) c.onclick=e=>{e.preventDefault();ls('portfolio_ai_key_'+p,null);aiButtons();}; }
+function checkAI(){ fetch('/api/status').then(r=>r.json()).then(j=>{SERVER_AI=!!j.ai;}).catch(()=>{SERVER_AI=false;}).finally(()=>{AI_ON=true;aiButtons();}); }
+async function callDirect(prov,key,user,signal){
+  if(prov==='gemini'){ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:AI_SYSTEM}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{maxOutputTokens:4096}})}); const j=await r.json(); if(!r.ok) throw {status:r.status,msg:j.error&&j.error.message}; return ((j.candidates||[])[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim(); }
+  if(prov==='claude'){ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:700,system:AI_SYSTEM,messages:[{role:'user',content:user}]})}); const j=await r.json(); if(!r.ok) throw {status:r.status,msg:j.error&&j.error.message}; return (j.content||[]).map(p=>p.text||'').join('').trim(); }
+  const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'gpt-4o-mini',max_tokens:700,messages:[{role:'system',content:AI_SYSTEM},{role:'user',content:user}]})}); const j=await r.json(); if(!r.ok) throw {status:r.status,msg:j.error&&j.error.message}; return (j.choices?.[0]?.message?.content||'').trim(); }
+async function askAI(id){ const s=SEC[id], d=sd(id), box=$('#aibox');
+  const content=s.prompts.map((p,i)=>d.t[i]?`Q: ${p[0]}\nA: ${d.t[i]}`:'').filter(Boolean).join('\n\n');
+  const criteria=AWARDS.filter(a=>s.awards.includes(a.name)).flatMap(a=>a.crit.map(c=>`${a.name}: ${c.t}`));
+  if(wc(content)<15){ box.innerHTML='<div class="ai">Write at least a few sentences first, then ask for feedback.</div>'; return; }
+  const prov=getProv(); let key=getKey();
+  if(!SERVER_AI && !key){ key=(prompt(`Paste your ${PROV[prov].name} API key. It is saved only in this browser.`)||'').trim(); if(!key) return; ls('portfolio_ai_key_'+prov,key); aiButtons(); }
+  box.innerHTML='<div class="ai">Reading your draft…</div>';
+  const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),75000);
+  const user=`Section: ${s.title}\nAwards this section supports: ${s.awards.join(', ')||'n/a'}\nCriteria to check:\n${criteria.map(c=>'- '+c).join('\n')}\n\nStudent draft:\n"""\n${content.slice(0,8000)}\n"""`;
+  try{ let text;
+    if(SERVER_AI){ const r=await fetch('/api/feedback',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({sectionTitle:s.title,awards:s.awards,criteria,content})}); const j=await r.json(); if(!r.ok) throw new Error(j.error||'Feedback failed'); text=j.feedback; }
+    else { try{ text=await callDirect(prov,key,user,ctl.signal); }catch(e){ if(e&&e.status){ if([400,401,403].includes(e.status)){ ls('portfolio_ai_key_'+prov,null); aiButtons(); throw new Error('The provider rejected that key. Click the button again to enter a new one.'); } throw new Error(e.msg||'AI error '+e.status); } throw e; }
+      if(!text) throw new Error('The AI returned an empty reply. Please try again.'); }
+    clearTimeout(to);
+    box.innerHTML=`<div class="ai"><b>💬 Judge-coach feedback</b> <span class="hint">(questions to think about — you write the portfolio)</span><pre>${esc(text)}</pre></div>`;
+  }catch(e){ clearTimeout(to); box.innerHTML='<div class="ai">'+esc(e.name==='AbortError'?'The feedback request timed out. Please try again.':(e.message||'Could not reach the AI service.'))+'</div>'; } }
+
+render();
+</script>
+</body>
+</html>
