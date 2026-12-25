@@ -1,27 +1,71 @@
 # FTC Portfolio Builder
 
-A free, guided site that helps FIRST Tech Challenge teams build an engineering portfolio, based on the
-official 2026–27 Competition Manual (awards and portfolio rules A201–A202).
+A free website that walks your team through building your FIRST Tech Challenge engineering portfolio, one section at a time. It follows the official 2026-27 award rules.
 
-## Use it (no install, no account)
-Open the site, fill in the sections, and click **Print / Save as PDF**.
-Your work saves in your own browser. Use **Save backup** to move it to another device.
+**Use it here:** https://ad25343.github.io/ftc-portfolio-builder/
 
-**AI feedback is optional.** Click "Get feedback on this section" and pick a provider (Google Gemini, Anthropic Claude or OpenAI)
-and paste your own API key. Gemini has a free tier. The key stays in your browser. The AI only gives feedback and
-questions; it never writes your portfolio.
+No account. No download. No cost.
 
-## Put it online for free (GitHub Pages)
-1. Fork or upload this folder to GitHub.
-2. Settings → Pages → Source: `main` branch, folder `/docs`.
-3. Your site is live at `https://<you>.github.io/<repo>/`. No server or keys needed.
+---
 
-## Run it locally (optional)
-Double-click `docs/index.html`, or run `node server.js` (Node 18+) and open http://localhost:3100.
-The server is optional. It only lets a host supply one shared AI key via `.env` (see `.env.example`).
-Never commit `.env`.
+## How to use it (students start here)
+
+1. **Open the link above.**
+2. **Enter your team number and name** on the first screen.
+3. **Pick a section** (for example "Design Process" or "Outreach") and answer the questions. Write in your own words. The site never writes your portfolio for you.
+4. **Watch the checklists.** They show which judging awards each answer helps, and warn you about rule problems (wrong dates, full student names, tiny text).
+5. **Save a backup often.** Click **Save backup** to download a file. Keep it somewhere safe, such as a shared team drive.
+6. **When you are done,** click **Preview**, then **Print / Save as PDF**.
+
+### Important: where your work is saved
+Your work saves **only in the browser you are using** on that computer. If you clear your browser data, use a different computer, or use a private window, it will look empty. **Save a backup file** to move your work or to be safe. Click **Load** to bring it back.
+
+### Rules to remember (from the Competition Manual)
+- 1 cover page plus up to 15 content pages.
+- Only work done since **January 1, 2026** counts.
+- Use **first name and last initial only** (for example "Sam K.").
+- Judges cannot click links. Use text at least 10 pt.
+- If you used AI to help, say so in the portfolio.
+
+---
+
+## Optional: AI feedback
+
+The AI gives **feedback and questions only**. It will not write your portfolio.
+
+1. Open a section, write a few sentences, then click **Get feedback on this section**.
+2. Choose a provider in the drop-down: Google Gemini, Anthropic Claude, or OpenAI.
+3. Paste your **API key** when asked. The key stays in your browser. We never see it.
+
+How to get a key (ask a parent or mentor, since some providers need an adult account):
+- **Google Gemini** (has a free tier): https://aistudio.google.com/app/apikey
+- **Anthropic Claude** (paid): https://console.anthropic.com/settings/keys
+- **OpenAI** (paid): https://platform.openai.com/api-keys
+
+Never share your key or post it online. To remove it, click **remove** next to the provider.
+
+---
+
+## For mentors and developers
+
+### Put your own copy online (free)
+1. Fork this repo on GitHub.
+2. Go to **Settings, Pages**. Set Source to **Deploy from a branch**, Branch `main`, Folder `/docs`, then **Save**.
+3. Your site appears at `https://<your-username>.github.io/ftc-portfolio-builder/` in about a minute.
+
+### Run it on your own computer
+- Easiest: double-click `docs/index.html`.
+- Or with Node 18+: `node server.js`, then open http://localhost:3100.
+
+### Optional shared AI key (server only)
+If you host with `node server.js`, you can supply one AI key for everyone:
+1. Copy `.env.example` to `.env`.
+2. Fill in one key and set `PORTFOLIO_AI_PROVIDER`.
+3. Restart the server. Never commit `.env`.
 
 License: MIT.
+
+---
 
 ## What it does
 - 11 guided sections with prompts tied to the judged awards (Think, Control, Innovate, Design, Reach, Sustain, Connect, Inspire)
