@@ -195,7 +195,8 @@ const blank=()=>({ team:{number:'',name:'',school:'',season:'2026–27 BioBuzz',
 let S; try{ S=JSON.parse(localStorage.getItem(KEY)) } catch{}
 S = Object.assign(blank(), S||{});
 const BK='ftc_portfolio_lastbackup';
-function hasWork(){ try{ return JSON.stringify(S).replace(/[\s"{}\[\],:]/g,'').length>400; }catch{return false} }
+function hasWork(){ const has=v=>v&&(typeof v==='string'?v.trim().length>0:typeof v==='number'?v>0:typeof v==='object'?Object.values(v).some(has):false);
+  return !!(S.team.number||S.team.name||S.team.school||S.team.tagline||has(S.sections)); }
 function updateBanner(){
   const b=document.getElementById('banner'); if(!b) return;
   let last=0; try{ last=+localStorage.getItem(BK)||0; }catch{}
