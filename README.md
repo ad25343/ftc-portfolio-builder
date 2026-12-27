@@ -63,8 +63,31 @@ Never share your key or post it online. To remove it, click **remove** next to t
 3. Your site appears at `https://<your-username>.github.io/ftc-portfolio-builder/` in about a minute.
 
 ### Run it on your own computer
-- Easiest: double-click `docs/index.html`.
-- Or with Node 18+: `node server.js`, then open http://localhost:3100.
+
+**Option 1: just open the file (easiest, no install)**
+1. On the GitHub page, click the green **Code** button, then **Download ZIP**.
+2. Unzip it (double-click the ZIP on a Mac; right-click, **Extract All** on Windows).
+3. Open the `docs` folder and double-click **index.html**. It opens in your browser.
+
+**Option 2: run the small local server (needs Node)**
+1. Install Node 18 or newer from https://nodejs.org (the "LTS" button).
+2. Open a terminal (Mac: Terminal, Windows: PowerShell) and go to the folder:
+   ```
+   cd path/to/ftc-portfolio-builder
+   ```
+3. Start it:
+   ```
+   node server.js
+   ```
+4. Open http://localhost:3100 in your browser. Press **Ctrl+C** in the terminal to stop.
+
+Or with Git: `git clone https://github.com/ad25343/ftc-portfolio-builder.git`, then `cd ftc-portfolio-builder` and `node server.js`.
+
+**Good to know**
+- Your work is saved in the browser, **separately for each way you open the site**. Work typed on the website will not appear in a locally opened copy (and the other way round). Use **Save backup** and **Load** to move it.
+- AI feedback is optional in both options: paste your own key when asked. (I have not tested the AI button on a double-clicked file, so tell us if it fails there.)
+- If you see "address already in use", the server is already running, or run `PORT=3200 node server.js` (Windows PowerShell: `$env:PORT=3200; node server.js`) and open http://localhost:3200.
+- Chromebooks can use Option 1 (download the ZIP in Chrome and open `docs/index.html`).
 
 ### Optional shared AI key (server only)
 If you host with `node server.js`, you can supply one AI key for everyone:
