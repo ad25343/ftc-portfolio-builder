@@ -1,6 +1,6 @@
 # FTC Portfolio Builder
 
-A free website that walks your team through building your FIRST Tech Challenge engineering portfolio, one section at a time. It follows the official 2026-27 award rules.
+A free website that walks your team through building your FIRST Tech Challenge engineering portfolio, one section at a time. It is a **helper tool** based on the published 2026-27 award rules. It does not guarantee any award, because the judges decide, and it is not affiliated with or endorsed by FIRST.
 
 **Built by Team Circuit Breakers 13353, with help from our coaches and mentors.**
 
