@@ -2,6 +2,8 @@
 
 A free website that walks your team through building your FIRST Tech Challenge engineering portfolio, one section at a time. It follows the official 2026-27 award rules.
 
+**Built by Team Circuit Breakers 13353, with help from our coaches and mentors.**
+
 **Use it here:** https://ad25343.github.io/ftc-portfolio-builder/
 
 No account. No download. No cost.
@@ -22,7 +24,7 @@ On GitHub, click a file name, then the download icon (or "View raw") to save it.
 3. **Pick a section** (for example "Design Process" or "Outreach") and answer the questions. Write in your own words. The site never writes your portfolio for you.
 4. **Watch the checklists.** They show which judging awards each answer helps, and warn you about rule problems (wrong dates, full student names, tiny text).
 5. **Save a backup often.** Click **Save backup** to download a file. Keep it somewhere safe, such as a shared team drive.
-6. **When you are done,** click **Preview**, then **Print / Save as PDF**.
+6. **When you are done,** click **Preview & Export**. Pick your team colors if you like, then choose **Print / Save as PDF**, **Word (.docx)**, or **Editable Google Doc** (the site gives you the 3 steps to open the file in Google Docs).
 
 ### Important: where your work is saved
 Your work saves **only in the browser you are using** on that computer. If you clear your browser data, use a different computer, or use a private window, it will look empty. **Save a backup file** to move your work or to be safe. Click **Load** to bring it back.
@@ -72,6 +74,9 @@ If you host with `node server.js`, you can supply one AI key for everyone:
 
 License: MIT.
 
+## Credits
+Built by **Team Circuit Breakers 13353** with help from our coaches and mentors.
+
 ---
 
 ## What it does
@@ -79,4 +84,5 @@ License: MIT.
 - Decision matrix (Think: comparing choices), control-components table (Control), dated season log
 - Page budget (1 cover + max 15 content pages), award coverage %, and a rules check
   (Jan 1 2026 cutoff, PII, links, AI credit, readability)
-- Print-ready preview → Save as PDF (US Letter)
+- Print-ready preview → Save as PDF (US Letter), or download a Word (.docx) file you can edit in Word or Google Docs
+- Pick your team's primary and secondary colors for the cover, headings and tables

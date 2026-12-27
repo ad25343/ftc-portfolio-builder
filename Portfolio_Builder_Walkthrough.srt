@@ -151,9 +151,13 @@ Control and software: a components table, reliability data,
 and what the team learned.
 
 39
-00:02:06,400 --> 00:02:09,400
+00:02:06,400 --> 00:02:08,367
 Free for every team.
 
 40
-00:02:09,500 --> 00:02:12,500
-Your work stays in your browser.
+00:02:08,467 --> 00:02:10,433
+Built by Team Circuit Breakers 13353,
+
+41
+00:02:10,533 --> 00:02:12,500
+with help from our coaches and mentors.

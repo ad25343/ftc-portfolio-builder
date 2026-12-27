@@ -58,11 +58,11 @@
   .notice{background:#FFFBEB;border:1px solid #FCD34D;color:#78350F;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
   /* Preview / print */
   .doc{background:#fff;width:8.5in;max-width:100%;margin:0 auto;padding:.75in;border:1px solid var(--line);box-shadow:0 2px 14px rgba(0,0,0,.08);font-family:Georgia,'Times New Roman',serif;font-size:11pt;line-height:1.45}
-  .doc h1{font-size:26pt;margin:0 0 6pt;color:var(--navy)} .doc h2{font-size:15pt;color:var(--navy);border-bottom:2px solid var(--orange);padding-bottom:3pt;margin:22pt 0 8pt}
+  .doc{--dp:#003057;--ds:#F7941D;-webkit-print-color-adjust:exact;print-color-adjust:exact} .doc h1{font-size:26pt;margin:0 0 6pt;color:var(--dp)} .doc h2{font-size:15pt;color:var(--dp);border-bottom:2px solid var(--ds);padding-bottom:3pt;margin:22pt 0 8pt}
   .doc h3{font-size:11.5pt;margin:12pt 0 3pt} .doc p{margin:0 0 6pt;white-space:pre-wrap}
   .doc table{border-collapse:collapse;width:100%;font-size:10.5pt;margin:6pt 0} .doc th,.doc td{border:1px solid #888;padding:4pt 6pt;text-align:left;vertical-align:top}
-  .doc th{background:#E8EEF4} .doc .cover{text-align:center;padding:2.2in 0 2in;page-break-after:always}
-  .doc .cover .num{font-size:60pt;font-weight:800;color:var(--blue);font-family:system-ui,sans-serif}
+  .doc th{background:#E8EEF4;background:color-mix(in srgb,var(--dp) 12%,#fff)} .doc .cover{text-align:center;padding:2.2in 0 2in;page-break-after:always}
+  .doc .cover .bar{height:5px;width:2.2in;background:var(--ds);margin:14pt auto} .doc .cover .num{font-size:60pt;font-weight:800;color:var(--dp);font-family:system-ui,sans-serif}
   .doc .cr{font-size:10pt;color:#444;margin-top:18pt;border-top:1px solid #aaa;padding-top:6pt}
   .hide{display:none!important}
   @media(max-width:860px){.layout{grid-template-columns:1fr}aside{position:static}}
@@ -191,7 +191,7 @@ const SEC = Object.fromEntries(SECTIONS.map(s=>[s.id,s]));
 // ═══════════════ STATE ═══════════════
 const KEY='ftc_portfolio_v1';
 const blank=()=>({ team:{number:'',name:'',school:'',season:'2026–27 BioBuzz',tagline:''}, ai:{used:false,note:'Portfolio created by Team XXXXX and an AI assistant used for feedback only.'},
-  sections:{}, view:'build', current:'team' });
+  sections:{}, view:'build', current:'team', theme:{primary:'#003057',secondary:'#F7941D'} });
 let S; try{ S=JSON.parse(localStorage.getItem(KEY)) } catch{}
 S = Object.assign(blank(), S||{});
 const BK='ftc_portfolio_lastbackup';
@@ -338,11 +338,25 @@ function viewCheck(){ const r=rulesIssues(); const ic={ok:'✅',warn:'⚠️',ba
   return `<div class="card"><h2>✅ Portfolio Rules Check</h2><p class="lead">Based on the official rules for team portfolios (A201–A202). Fix the red items first.</p>${r.map(x=>`<div class="chk ${x.lvl}"><span>${ic[x.lvl]}</span><span>${x.t}</span></div>`).join('')}</div>`; }
 
 function viewPreview(){
-  const T=S.team; let h=`<div class="noprint card"><h2>📄 Preview &amp; Export</h2><p class="lead">This is how your portfolio will print. Use <b>Print → Save as PDF</b> (US Letter). Check it is no more than 1 cover + 15 pages and under 15 MB.</p>
+  const T=S.team, TH=theme(); let h=`<div class="noprint card"><h2>📄 Preview &amp; Export</h2><p class="lead">This is how your portfolio will print. Use <b>Print → Save as PDF</b> (US Letter). Check it is no more than 1 cover + 15 pages and under 15 MB.</p>
    <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="aiUsed" ${S.ai.used?'checked':''} style="width:auto"> We used AI or research aids to help create this portfolio (must be credited)</label>
    <div id="aiNoteWrap" class="${S.ai.used?'':'hide'}"><input type="text" id="aiNote" value="${esc(S.ai.note)}"></div>
-   <div style="margin-top:12px;display:flex;gap:8px"><button class="btn warn" onclick="window.print()">🖨 Print / Save as PDF</button></div></div>`;
-  h+=`<div class="doc"><div class="cover"><div class="num">${esc(T.number||'#####')}</div><h1>${esc(T.name||'Team Name')}</h1><div>${esc(T.school)}</div><div style="margin-top:10pt;font-style:italic">${esc(T.tagline)}</div><div style="margin-top:30pt;font-family:system-ui;font-weight:700">${esc(T.season)} · Engineering Portfolio</div></div>`;
+   <h3 style="margin:14px 0 6px;font-size:14px">🎨 Portfolio colors</h3>
+   <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+     <label style="display:flex;gap:6px;align-items:center;font-weight:600">Primary <input type="color" id="colP" value="${TH.primary}" style="width:46px;height:34px;padding:0;border:1px solid #aaa;border-radius:6px"></label>
+     <label style="display:flex;gap:6px;align-items:center;font-weight:600">Secondary <input type="color" id="colS" value="${TH.secondary}" style="width:46px;height:34px;padding:0;border:1px solid #aaa;border-radius:6px"></label>
+     <span class="hint">Or pick a set:</span>
+     ${THEMES.map((p,i)=>`<button class="btn sec sm" data-preset="${i}" title="${p[0]}" style="display:inline-flex;gap:4px;align-items:center"><span style="width:14px;height:14px;border-radius:50%;background:${p[1]};display:inline-block"></span><span style="width:14px;height:14px;border-radius:50%;background:${p[2]};display:inline-block"></span>${p[0]}</button>`).join('')}
+     <button class="btn sec sm" data-resetcolors="1">Reset</button>
+   </div>
+   <div id="colWarn" class="hint" style="color:#B45309;margin-top:4px"></div>
+   <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+     <button class="btn warn" onclick="window.print()">🖨 Print / Save as PDF</button>
+     <button class="btn" id="dlDocx">⬇ Word (.docx)</button>
+     <button class="btn sec" id="dlGdoc">📝 Editable Google Doc</button>
+   </div>
+   <div id="gdocHelp" class="notice hide" style="margin-top:10px"><b>To edit in Google Docs:</b> your Word file just downloaded. Go to <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Google Drive</a>, click <b>New → File upload</b>, choose the file, then right-click it and pick <b>Open with → Google Docs</b>. Or open <a href="https://docs.google.com/document/u/0/" target="_blank" rel="noopener">Google Docs</a> and use <b>File → Open → Upload</b>.</div></div>`;
+  h+=`<div class="doc" style="--dp:${TH.primary};--ds:${TH.secondary}"><div class="cover"><div class="num">${esc(T.number||'#####')}</div><h1>${esc(T.name||'Team Name')}</h1><div class="bar"></div><div>${esc(T.school)}</div><div style="margin-top:10pt;font-style:italic">${esc(T.tagline)}</div><div style="margin-top:30pt;font-family:system-ui;font-weight:700">${esc(T.season)} · Engineering Portfolio</div></div>`;
   SECTIONS.forEach(s=>{ const d=sd(s.id); if(s.id==='team'&&false) return; if(!secWords(s.id)&&!(s.type==='matrix'&&d.options.length)) return;
     h+=`<h2>${s.title}</h2>`;
     if(s.id==='choices'&&d.options.length){ h+=`<table><tr><th>Criterion</th><th>Weight</th>${d.options.map(o=>`<th>${esc(o)}</th>`).join('')}</tr>${d.criteria.map((c,k)=>`<tr><td>${esc(c.n)}</td><td>${esc(c.w)}</td>${d.options.map((_,j)=>`<td>${esc(d.scores[k+'-'+j]??'')}</td>`).join('')}</tr>`).join('')}<tr><th>Weighted total</th><th></th>${d.options.map((_,j)=>`<th>${d.criteria.reduce((a,c,k)=>a+(+c.w||0)*(+d.scores[k+'-'+j]||0),0)}</th>`).join('')}</tr></table>`; }
@@ -354,13 +368,76 @@ function viewPreview(){
   if(S.ai.used&&S.ai.note.trim()) h+=`<div class="cr">${esc(S.ai.note)}</div>`;
   return h+'</div>'; }
 
+
+// ═══════════════ COLORS + WORD EXPORT ═══════════════
+const THEMES=[['FIRST','#003057','#F7941D'],['Forest','#14532D','#F59E0B'],['Royal','#4C1D95','#F97316'],['Crimson','#7F1D1D','#0E7490'],['Ocean','#0C4A6E','#16A34A'],['Charcoal','#1F2937','#DC2626']];
+function theme(){ if(!S.theme||!/^#[0-9a-f]{6}$/i.test(S.theme.primary||'')||!/^#[0-9a-f]{6}$/i.test(S.theme.secondary||'')) S.theme={primary:'#003057',secondary:'#F7941D'}; return S.theme; }
+function lum(hex){ const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)); return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+const contrastWhite=hex=>1.05/(lum(hex)+0.05);
+function mix(hex,pct){ return [1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*pct+255*(1-pct)).toString(16).padStart(2,'0')).join('').toUpperCase(); }
+function applyTheme(){ const T=theme(), d=document.querySelector('.doc'); if(d){ d.style.setProperty('--dp',T.primary); d.style.setProperty('--ds',T.secondary); }
+  const w=$('#colWarn'); if(w) w.textContent = contrastWhite(T.primary)<4.5 ? 'That primary color is light, so headings may be hard to read when printed. Pick a darker one.' : ''; }
+
+function crc32(b){ let crc=0xFFFFFFFF; for(let i=0;i<b.length;i++){ crc^=b[i]; for(let k=0;k<8;k++) crc=(crc>>>1)^(0xEDB88320&-(crc&1)); } return (crc^0xFFFFFFFF)>>>0; }
+function zipStore(files){ const enc=new TextEncoder(); const u16=n=>[n&255,(n>>8)&255], u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];
+  let off=0; const chunks=[], central=[];
+  files.forEach(([name,str])=>{ const nb=enc.encode(name), data=enc.encode(str), crc=crc32(data);
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0)]);
+    chunks.push(lh,nb,data);
+    central.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=lh.length+nb.length+data.length; });
+  const cs=off; let csize=0; central.forEach(c=>{chunks.push(c); csize+=c.length;});
+  chunks.push(new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(csize),...u32(cs),...u16(0)]));
+  return new Blob(chunks,{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}); }
+
+function docxBlob(){
+  const TH=theme(), PC=TH.primary.slice(1).toUpperCase(), SC=TH.secondary.slice(1).toUpperCase(), T=S.team;
+  const x=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const runs=(t,o={})=>{ const rp=`<w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.color?`<w:color w:val="${o.color}"/>`:''}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}</w:rPr>`;
+    return String(t??'').split('\n').map((ln,i)=>`<w:r>${rp}${i?'<w:br/>':''}<w:t xml:space="preserve">${x(ln)}</w:t></w:r>`).join(''); };
+  const para=(t,o={})=>`<w:p><w:pPr>${o.style?`<w:pStyle w:val="${o.style}"/>`:''}${o.rule?`<w:pBdr><w:bottom w:val="single" w:sz="24" w:space="1" w:color="${SC}"/></w:pBdr>`:''}${(o.before!=null||o.after!=null)?`<w:spacing w:before="${o.before||0}" w:after="${o.after??120}"/>`:''}${o.rule?'<w:ind w:left="3000" w:right="3000"/>':''}${o.jc?`<w:jc w:val="${o.jc}"/>`:''}</w:pPr>${t===''?'':runs(t,o)}</w:p>`;
+  const bd=n=>`<w:${n} w:val="single" w:sz="4" w:space="0" w:color="888888"/>`;
+  const tbl=(rows,total)=>{ const n=rows[0].length; const cell=(t,hd)=>`<w:tc><w:tcPr><w:tcW w:w="${Math.floor(5000/n)}" w:type="pct"/>${hd?`<w:shd w:val="clear" w:color="auto" w:fill="${mix(TH.primary,.12)}"/>`:''}</w:tcPr><w:p><w:pPr><w:spacing w:before="40" w:after="40"/></w:pPr>${runs(t,{b:hd,sz:20})}</w:p></w:tc>`;
+    return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${bd('top')}${bd('left')}${bd('bottom')}${bd('right')}${bd('insideH')}${bd('insideV')}</w:tblBorders><w:tblLayout w:type="autofit"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${rows[0].map(()=>`<w:gridCol w:w="${Math.floor(9400/n)}"/>`).join('')}</w:tblGrid>${rows.map((r,i)=>`<w:tr>${i===0?'<w:trPr><w:tblHeader/></w:trPr>':''}${r.map(c=>cell(c,i===0||(total&&i===rows.length-1))).join('')}</w:tr>`).join('')}</w:tbl>${para('',{after:80})}`; };
+  let b='';
+  b+=para(T.number||'#####',{b:1,sz:120,color:PC,jc:'center',before:2600,after:160});
+  b+=para(T.name||'Team Name',{b:1,sz:56,color:PC,jc:'center',after:120});
+  b+=para('',{rule:1,after:200});
+  if(T.school) b+=para(T.school,{sz:24,jc:'center',after:120});
+  if(T.tagline) b+=para(T.tagline,{i:1,sz:24,jc:'center',after:400});
+  b+=para((T.season||'')+' · Engineering Portfolio',{b:1,sz:24,jc:'center'});
+  b+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+  SECTIONS.forEach(s=>{ const d=sd(s.id); if(!secWords(s.id)&&!(s.type==='matrix'&&d.options.length)) return;
+    b+=para(s.title,{style:'Heading1'});
+    if(s.id==='choices'&&d.options.length){ b+=tbl([['Criterion','Weight',...d.options],...d.criteria.map((c,k)=>[c.n,c.w,...d.options.map((_,j)=>d.scores[k+'-'+j]??'')]),['Weighted total','',...d.options.map((_,j)=>String(d.criteria.reduce((a,c,k)=>a+(+c.w||0)*(+d.scores[k+'-'+j]||0),0)))]],true); }
+    if(s.id==='control'&&d.rows.some(r=>r.c)){ b+=tbl([['Component','Challenge solved','Function','Feedback sensor'],...d.rows.filter(r=>r.c).map(r=>[r.c,r.ch||'',r.f||'',r.sn||''])]); }
+    if(s.id==='timeline'){ b+=tbl([['Date','Event','Result / lesson'],...d.rows.filter(r=>r.e).sort((a,b2)=>(a.date||'').localeCompare(b2.date||'')).map(r=>[r.date||'',r.e,r.l||''])]); }
+    s.prompts.forEach((p,i)=>{ if(wc(d.t[i])){ b+=para(p[0],{style:'Heading2'}); b+=para(d.t[i],{after:120}); } });
+    if(+d.images) b+=para(`[Reserve ${+d.images} page(s) here for images / CAD / charts. Insert them before submitting.]`,{i:1,color:'888888',sz:20});
+  });
+  if(S.ai.used&&S.ai.note.trim()) b+=para(S.ai.note,{sz:20,color:'444444',before:240});
+  const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${b}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1008" w:right="1080" w:bottom="1008" w:left="1080" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="2" w:color="${SC}"/></w:pBdr><w:spacing w:before="360" w:after="140"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="${PC}"/><w:sz w:val="30"/><w:szCs w:val="30"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="23"/><w:szCs w:val="23"/></w:rPr></w:style></w:styles>`;
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const drels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  return zipStore([['[Content_Types].xml',ct],['_rels/.rels',rels],['word/document.xml',doc],['word/_rels/document.xml.rels',drels],['word/styles.xml',styles]]); }
+function downloadDocx(){ const a=document.createElement('a'); a.href=URL.createObjectURL(docxBlob()); a.download='portfolio-'+(S.team.number||'team')+'.docx'; a.click();
+  const i=document.getElementById('savedInd'); if(i) i.textContent='✓ Word file downloaded. Check your Downloads folder'; }
+
 function render(){ nav(); const m=$('#main');
   m.innerHTML = S.view==='build'?viewBuild():S.view==='coverage'?viewCoverage():S.view==='check'?viewCheck():viewPreview();
+  if(S.view==='preview') applyTheme();
   if(S.view==='build'&&S.current==='choices') matrixTotals();
   if(S.view==='build') checkAI(); }
 
 // ═══════════════ EVENTS ═══════════════
 document.addEventListener('click',e=>{ const t=e.target.closest('button,[data-view]'); if(!t) return;
+  if(t.id==='dlDocx'){ downloadDocx(); return; }
+  if(t.id==='dlGdoc'){ downloadDocx(); const g=$('#gdocHelp'); if(g) g.classList.remove('hide'); return; }
+  if(t.dataset.preset!==undefined){ const p=THEMES[+t.dataset.preset]; S.theme={primary:p[1],secondary:p[2]}; save(); return render(); }
+  if(t.dataset.resetcolors){ S.theme={primary:'#003057',secondary:'#F7941D'}; save(); return render(); }
   if(t.dataset.view){ S.view=t.dataset.view; save(); return render(); }
   if(t.classList.contains('nav')){ S.current=t.dataset.sec; S.view='build'; save(); return render(); }
   if(t.dataset.go){ S.current=t.dataset.go; save(); render(); window.scrollTo(0,0); return; }
@@ -376,6 +453,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest('button,[data-vi
 });
 $('#importFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(x=>{ try{ S=Object.assign(blank(),JSON.parse(x)); save(); render(); }catch{ alert('That file is not a valid backup.'); } }); });
 document.addEventListener('input',e=>{ const t=e.target, id=S.current, d=sd(id);
+  if(t.id==='colP'||t.id==='colS'){ theme()[t.id==='colP'?'primary':'secondary']=t.value; save(); applyTheme(); return; }
   if(t.id==='aiUsed'){ S.ai.used=t.checked; save(); return render(); }
   if(t.id==='aiNote'){ S.ai.note=t.value; save(); return; }
   if(t.dataset.team){ S.team[t.dataset.team]=t.value; }
@@ -434,5 +512,6 @@ async function askAI(id){ const s=SEC[id], d=sd(id), box=$('#aibox');
 
 render(); updateBanner();
 </script>
+<footer style="text-align:center;padding:18px 12px 26px;font-size:13px;color:#555">Built by <b>Team Circuit Breakers 13353</b> with help from our coaches and mentors. Free for every FIRST Tech Challenge team.</footer>
 </body>
 </html>
