@@ -29,6 +29,7 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
   .card h2{margin:0 0 4px;font-size:20px} .card .lead{color:var(--muted);margin:0 0 12px}
   .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .tags-title{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--navy);margin-right:4px;align-self:center}
   .tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:#E3EEF9;color:var(--blue)}
   .tag.req{background:#FEF3C7;color:#92400E}
   label.q{display:block;font-weight:700;margin:14px 0 2px}
@@ -300,7 +301,7 @@ function nav(){ $('#nav').innerHTML=SECTIONS.map(s=>`<button class="nav ${S.curr
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===S.view)); }
 
 function viewBuild(){ const s=SEC[S.current], d=sd(s.id);
-  let h=`<div class="card"><div class="tags">${s.awards.map(a=>`<span class="tag">${a}</span>`).join('')}</div><h2>${s.icon} ${s.title}</h2><p class="lead">${s.lead}</p>`;
+  let h=`<div class="card"><div class="tags"><span class="tags-title">Awards</span>${s.awards.map(a=>`<span class="tag">${a}</span>`).join('')}</div><h2>${s.icon} ${s.title}</h2><p class="lead">${s.lead}</p>`;
   if(s.id==='team'){ h+=`<div class="row"><div><label class="q">Team number</label><input type="text" data-team="number" value="${esc(S.team.number)}" placeholder="e.g. 12345"></div><div><label class="q">Team name</label><input type="text" data-team="name" value="${esc(S.team.name)}"></div></div>
     <div class="row"><div><label class="q">School / organization</label><input type="text" data-team="school" value="${esc(S.team.school)}"></div><div><label class="q">Motto / tagline <span class="hint">(optional)</span></label><input type="text" data-team="tagline" value="${esc(S.team.tagline)}"></div></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0 0">`; }
   s.prompts.forEach((p,i)=>{ if(s.type==='matrix'||s.type==='table') return; h+=promptHtml(s,d,p,i); });
