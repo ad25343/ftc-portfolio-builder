@@ -290,7 +290,10 @@ function rulesIssues(){ const r=[]; const T=allText(), tp=totalPages();
   const links=(T.match(/https?:\/\/\S+|www\.\S+/gi)||[]).length;
   r.push(links?{lvl:'warn',t:`${links} link(s) found. Judges will NOT click links or videos — put everything they need directly in the portfolio.`}:{lvl:'ok',t:'No links in the text (judges cannot click them anyway).'});
   r.push(S.ai.used?(S.ai.note.trim()?{lvl:'ok',t:'AI use is credited in a footnote on the cover/last page.'}:{lvl:'bad',t:'You marked AI use — add a footnote credit.'}):{lvl:'ok',t:'AI use: none declared. (If you used AI, tick the box in Preview & Export.)'});
-  r.push({lvl:'warn',t:'Readability: use fonts of at least 10 pt and high-contrast text. The preview uses 11 pt. Check any text you put on images.'});
+  const bad=contrastRows().filter(x=>!x.ok);
+  r.push(bad.length?{lvl:'bad',t:`Color contrast is too low for: ${bad.map(x=>x.name+' ('+x.ratio.toFixed(1)+':1, needs '+x.need+':1)').join('; ')}. Change your colors in Preview & Export, or check them in the WebAIM Contrast Checker (webaim.org/resources/contrastchecker). Judges cannot read low-contrast text.`}:{lvl:'ok',t:`Colors pass the WebAIM contrast check (lowest text ratio ${Math.min(...contrastRows().filter(x=>!x.info).map(x=>x.ratio)).toFixed(1)}:1).`});
+  r.push({lvl:'ok',t:`Font size: all text this tool creates is at least ${MIN_FONT_PT} pt (body 11 pt, tables 10.5 pt, notes 10 pt).`});
+  r.push({lvl:'warn',t:'Text in pictures: if you add photos, CAD or charts, keep their text at least 10 pt and avoid low-contrast text on images. Check it in the WebAIM Contrast Checker.'});
   r.push({lvl:'warn',t:'Format: US Letter or A4, under 15 MB, 1 cover page + up to 15 content pages. Bring a printed copy to your Initial Interview unless told otherwise.'});
   return r; }
 
@@ -351,7 +354,7 @@ function viewPreview(){
      ${THEMES.map((p,i)=>`<button class="btn sec sm" data-preset="${i}" title="${p[0]}" style="display:inline-flex;gap:4px;align-items:center"><span style="width:14px;height:14px;border-radius:50%;background:${p[1]};display:inline-block"></span><span style="width:14px;height:14px;border-radius:50%;background:${p[2]};display:inline-block"></span>${p[0]}</button>`).join('')}
      <button class="btn sec sm" data-resetcolors="1">Reset</button>
    </div>
-   <div id="colWarn" class="hint" style="color:#B45309;margin-top:4px"></div>
+   <div id="colWarn" class="hint" style="margin-top:4px"></div>
    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
      <button class="btn warn" onclick="window.print()">🖨 Print / Save as PDF</button>
      <button class="btn" id="dlDocx">⬇ Word (.docx)</button>
@@ -379,15 +382,27 @@ const ratio=(a,b)=>{ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math
 const isDark=hex=>lum(hex)<0.3;
 const textOn=hex=>isDark(hex)?'#FFFFFF':'#111111';
 function mix(hex,pct,base='#FFFFFF'){ return [1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*pct+parseInt(base.slice(i,i+2),16)*(1-pct)).toString(16).padStart(2,'0')).join('').toUpperCase(); }
+const MIN_FONT_PT=10;
+const webaim=(fg,bg)=>`https://webaim.org/resources/contrastchecker/?fcolor=${fg.slice(1)}&bcolor=${bg.slice(1)}`;
+function contrastRows(){ const T=theme(), txt=textOn(T.background), thBg='#'+mix(T.primary,.12,T.background);
+  return [
+    {name:'Body text',fg:txt,bg:T.background,need:4.5,kind:'normal text'},
+    {name:'Headings and cover (primary color)',fg:T.primary,bg:T.background,need:3,kind:'large text'},
+    {name:'Table headers',fg:txt,bg:thBg,need:4.5,kind:'normal text'},
+    {name:'Accent lines (secondary color)',fg:T.secondary,bg:T.background,need:0,kind:'decorative, not text',info:true}
+  ].map(r=>{ const ratioV=ratio(r.fg,r.bg); return {...r,ratio:ratioV,ok:r.info?true:ratioV>=r.need}; }); }
 function applyTheme(){ const T=theme(), d=document.querySelector('.doc');
   document.documentElement.style.setProperty('--db',T.background);
   if(d){ d.style.setProperty('--dp',T.primary); d.style.setProperty('--ds',T.secondary); d.style.setProperty('--db',T.background); d.style.setProperty('--dt',textOn(T.background)); }
-  const w=$('#colWarn'); if(!w) return; const msgs=[];
-  if(ratio(T.primary,T.background)<3) msgs.push('The primary color is too close to the background, so headings will be hard to read. Pick a darker or lighter one.');
-  if(ratio(T.secondary,T.background)<1.5) msgs.push('The secondary color is almost the same as the background, so the accent lines will not show.');
+  const w=$('#colWarn'); if(!w) return;
+  const rows=contrastRows();
+  let html=`<table style="border-collapse:collapse;font-size:12px;margin:6px 0;width:100%;max-width:640px"><tr style="text-align:left;color:var(--muted)"><th style="padding:3px 6px">Contrast check</th><th style="padding:3px 6px">Preview</th><th style="padding:3px 6px">Ratio</th><th style="padding:3px 6px">Needs</th><th style="padding:3px 6px">Result</th><th></th></tr>`
+   +rows.map(r=>`<tr style="border-top:1px solid #E5E7EB"><td style="padding:4px 6px">${r.name}</td><td style="padding:4px 6px"><span style="display:inline-block;padding:1px 10px;border-radius:4px;background:${r.bg};color:${r.fg};font-weight:700;border:1px solid #D1D5DB">Aa</span></td><td style="padding:4px 6px;font-weight:700">${r.ratio.toFixed(1)}:1</td><td style="padding:4px 6px;color:var(--muted)">${r.info?'no minimum':r.need+':1'} (${r.kind})</td><td style="padding:4px 6px;font-weight:800;color:${r.info?'#475569':r.ok?'#166534':'#B91C1C'}">${r.info?'ℹ Decorative':r.ok?'✓ Pass':'✗ Too low'}</td><td style="padding:4px 6px"><a href="${webaim(r.fg,r.bg)}" target="_blank" rel="noopener">Check in WebAIM ↗</a></td></tr>`).join('')
+   +`</table><div style="color:var(--muted)">Uses the same contrast math as the WebAIM Contrast Checker (WCAG AA). The manual says judges cannot read low-contrast text. Text is never smaller than ${MIN_FONT_PT} pt.</div>`;
+  const msgs=[];
   if(isDark(T.background)) msgs.push('Dark backgrounds use a lot of ink. To print the background, tick "Background graphics" in the print window.');
   else if(T.background.toUpperCase()!=='#FFFFFF') msgs.push('To print the background color, tick "Background graphics" in the print window.');
-  w.innerHTML=msgs.map(m=>'⚠ '+m).join('<br>'); }
+  w.innerHTML=html+msgs.map(m=>'<div style="color:#B45309;margin-top:3px">⚠ '+m+'</div>').join(''); }
 
 function crc32(b){ let crc=0xFFFFFFFF; for(let i=0;i<b.length;i++){ crc^=b[i]; for(let k=0;k<8;k++) crc=(crc>>>1)^(0xEDB88320&-(crc&1)); } return (crc^0xFFFFFFFF)>>>0; }
 function zipStore(files){ const enc=new TextEncoder(); const u16=n=>[n&255,(n>>8)&255], u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];

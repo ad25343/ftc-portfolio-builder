@@ -108,4 +108,5 @@ Built by **Team Circuit Breakers 13353** with help from our coaches and mentors.
 - Page budget (1 cover + max 15 content pages), award coverage %, and a rules check
   (Jan 1 2026 cutoff, PII, links, AI credit, readability)
 - Print-ready preview → Save as PDF (US Letter), or download a Word (.docx) file you can edit in Word or Google Docs
+- A built-in color contrast check (same math as the WebAIM Contrast Checker) with a link to check each color pair, and a Rules Check item for the manual's advice to avoid low-contrast text and fonts under 10 pt
 - Pick your team's primary, secondary and background colors for the cover, headings, tables and pages (to print a background color, tick "Background graphics" in the print window)
