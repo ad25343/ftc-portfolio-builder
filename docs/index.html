@@ -65,6 +65,16 @@
   .doc th{background:#E8EEF4;background:color-mix(in srgb,var(--dp) 12%,var(--db))} .doc .cover{text-align:center;padding:2.2in 0 2in;page-break-after:always}
   .doc .cover .bar{height:5px;width:2.2in;background:var(--ds);margin:14pt auto} .doc .cover .num{font-size:60pt;font-weight:800;color:var(--dp);font-family:system-ui,sans-serif}
   .doc .cr{font-size:10pt;opacity:.8;margin-top:18pt;border-top:1px solid #aaa;padding-top:6pt}
+  .doc .tip{font-family:system-ui,sans-serif;font-size:10pt;border-left:4px solid var(--ds);padding:4pt 8pt;margin:0 0 8pt;background:color-mix(in srgb,var(--dp) 8%,var(--db))}
+  .doc .ph{font-style:italic;border-left:3px solid var(--ds);padding-left:8pt}
+  .doc .ln{height:16pt;border-bottom:1px solid #999}
+  .doc .frame{border:2px dashed var(--ds);border-radius:6pt;min-height:1.2in;display:flex;align-items:center;justify-content:center;text-align:center;font-family:system-ui,sans-serif;font-size:10pt;padding:8pt;margin:8pt 0;break-inside:avoid}
+  .doc.st-photo .frame{min-height:3.2in}
+  .doc.st-modern{font-family:system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+  .doc.st-modern h2{border-bottom:0;border-left:7px solid var(--ds);padding:2pt 0 2pt 10pt}
+  .doc.st-compact{font-family:system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:10.5pt;line-height:1.3}
+  .doc.st-compact h2{font-size:13.5pt;margin:14pt 0 5pt} .doc.st-compact h3{font-size:10.5pt;margin:8pt 0 2pt} .doc.st-compact p{margin:0 0 4pt}
+  .tplbtn.sel{outline:3px solid var(--orange);outline-offset:1px}
   .hide{display:none!important}
   @media(max-width:860px){.layout{grid-template-columns:1fr}aside{position:static}}
   @page{size:letter;margin:.6in}
@@ -188,11 +198,23 @@ const SECTIONS = [
     prompts:[]},
 ];
 const SEC = Object.fromEntries(SECTIONS.map(s=>[s.id,s]));
+// Templates: STRUCTURE = order of the sections; STYLE = how the exported portfolio looks.
+const STRUCTURES=[
+ {id:'award',name:'By award',desc:'Grouped the way judges look at each award: team, process, lessons, choices, math, robot, control, then team programs. (Default)',order:null},
+ {id:'story',name:'Season story',desc:'Tells the season in order: who we are, the season log, how we designed, what we learned, then team programs.',order:['team','timeline','process','robot','control','choices','math','lessons','outreach','sustain','connect']},
+ {id:'robot',name:'Robot first',desc:'Leads with the robot and its software, then process, math and lessons, then team programs.',order:['team','robot','control','process','choices','math','lessons','timeline','outreach','sustain','connect']}];
+const STYLES=[
+ {id:'classic',name:'Classic',desc:'Serif text with a colored line under headings.'},
+ {id:'modern',name:'Modern',desc:'Clean sans-serif text with a bold bar beside headings.'},
+ {id:'compact',name:'Compact',desc:'Tighter spacing to fit more words into 15 pages (text stays 10 pt or larger).'},
+ {id:'photo',name:'Photo-heavy',desc:'Large picture frames for photos, CAD and charts.'}];
+function ordered(){ const st=STRUCTURES.find(x=>x.id===S.structure); return (st&&st.order)?st.order.map(id=>SEC[id]).filter(Boolean):SECTIONS; }
+let pvMode='mine';   // preview shows 'mine' (your portfolio) or 'blank' (empty template); not saved
 
 // ═══════════════ STATE ═══════════════
 const KEY='ftc_portfolio_v1';
 const blank=()=>({ team:{number:'',name:'',school:'',season:'2026–27 BioBuzz',tagline:''}, ai:{used:false,note:'Portfolio created by Team XXXXX and an AI assistant used for feedback only.'},
-  sections:{}, view:'build', current:'team', theme:{primary:'#003057',secondary:'#F7941D',background:'#FFFFFF'} });
+  sections:{}, structure:'award', style:'classic', ph:false, view:'build', current:'team', theme:{primary:'#003057',secondary:'#F7941D',background:'#FFFFFF'} });
 let S; try{ S=JSON.parse(localStorage.getItem(KEY)) } catch{}
 S = Object.assign(blank(), S||{});
 const BK='ftc_portfolio_lastbackup';
@@ -299,7 +321,7 @@ function rulesIssues(){ const r=[]; const T=allText(), tp=totalPages();
 
 // ═══════════════ RENDER ═══════════════
 const $=s=>document.querySelector(s);
-function nav(){ $('#nav').innerHTML=SECTIONS.map(s=>`<button class="nav ${S.current===s.id&&S.view==='build'?'on':''}" data-sec="${s.id}"><span class="dot ${secStatus(s.id)==='done'?'done':secStatus(s.id)==='part'?'part':''}"></span>${s.icon} ${s.title}<span style="margin-left:auto;font-size:11px;color:var(--muted)">${secPages(s.id)?secPages(s.id)+'p':''}</span></button>`).join('');
+function nav(){ $('#nav').innerHTML=ordered().map(s=>`<button class="nav ${S.current===s.id&&S.view==='build'?'on':''}" data-sec="${s.id}"><span class="dot ${secStatus(s.id)==='done'?'done':secStatus(s.id)==='part'?'part':''}"></span>${s.icon} ${s.title}<span style="margin-left:auto;font-size:11px;color:var(--muted)">${secPages(s.id)?secPages(s.id)+'p':''}</span></button>`).join('');
   const tp=totalPages(); $('#budget').innerHTML=`<b>Page budget</b>: ${tp} / 15<div class="bar ${tp>15?'over':''}"><i style="width:${Math.min(100,tp/15*100)}%"></i></div><div style="color:var(--muted);margin-top:3px">Estimated from word count (~380 words/page) + images you add.</div>`;
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===S.view)); }
 
@@ -313,7 +335,7 @@ function viewBuild(){ const s=SEC[S.current], d=sd(s.id);
   if(s.type==='timeline') h+=timelineHtml(s,d);
   h+=`<div class="row" style="margin-top:16px;align-items:end"><div><label class="q" style="margin-top:0">Pages of images/CAD/charts in this section</label><div class="hint">Add photos, CAD, sketches and charts, and caption every picture with what it shows. Each full page of visuals counts toward your 15-page limit.</div><input type="number" min="0" max="15" data-images="${s.id}" value="${+d.images||0}"></div>
     <div style="flex:2;text-align:right">${s.prompts.length&&s.type!=='timeline'?`<button class="btn warn" data-ai="${s.id}">✨ Get feedback on this section</button>`:''}</div></div><div id="aikeybox" style="margin-top:6px"></div><div id="aibox"></div></div>`;
-  const i=SECTIONS.findIndex(x=>x.id===s.id); h+=`<div style="display:flex;justify-content:space-between;margin-bottom:20px"><button class="btn sec" data-go="${SECTIONS[i-1]?.id||''}" ${i?'':'disabled'}>← Back</button><button class="btn" data-go="${SECTIONS[i+1]?.id||''}" ${SECTIONS[i+1]?'':'disabled'}>Next →</button></div>`;
+  const i=ordered().findIndex(x=>x.id===s.id); h+=`<div style="display:flex;justify-content:space-between;margin-bottom:20px"><button class="btn sec" data-go="${ordered()[i-1]?.id||''}" ${i?'':'disabled'}>← Back</button><button class="btn" data-go="${ordered()[i+1]?.id||''}" ${ordered()[i+1]?'':'disabled'}>Next →</button></div>`;
   return h; }
 function promptHtml(s,d,p,i){ return `<label class="q">${esc(p[0])}</label><div class="hint">${esc(p[1])}</div><textarea data-sec="${s.id}" data-i="${i}">${esc(d.t[i]||'')}</textarea><div class="wc" id="wc-${s.id}-${i}">${wc(d.t[i])} words</div>`; }
 function matrixHtml(s,d){ const O=d.options,C=d.criteria; if(!O.length&&!C.length){O.push('','');C.push({n:'',w:3},{n:'',w:3});}
@@ -345,6 +367,18 @@ function viewPreview(){
   const T=S.team, TH=theme(); let h=`<div class="noprint card"><h2>📄 Preview &amp; Export</h2><p class="lead">This is how your portfolio will print. Use <b>Print → Save as PDF</b> (US Letter). Check it is no more than 1 cover + 15 pages and under 15 MB.</p>
    <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="aiUsed" ${S.ai.used?'checked':''} style="width:auto"> We used AI or research aids to help create this portfolio (must be credited)</label>
    <div id="aiNoteWrap" class="${S.ai.used?'':'hide'}"><input type="text" id="aiNote" value="${esc(S.ai.note)}"></div>
+   <h3 style="margin:14px 0 6px;font-size:14px">🧩 Template: structure &amp; style</h3>
+   <div class="hint">Pick how your portfolio is organized and how it looks. Your answers are kept when you switch.</div>
+   <div style="margin:6px 0 2px;font-weight:700;font-size:13px">Structure</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${STRUCTURES.map(x=>`<button class="btn sec sm tplbtn ${S.structure===x.id?'sel':''}" data-structure="${x.id}">${x.name}</button>`).join('')}</div>
+   <div class="hint" style="margin-top:4px">${esc((STRUCTURES.find(x=>x.id===S.structure)||STRUCTURES[0]).desc)}</div>
+   <div style="margin:8px 0 2px;font-weight:700;font-size:13px">Style</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${STYLES.map(x=>`<button class="btn sec sm tplbtn ${S.style===x.id?'sel':''}" data-style="${x.id}">${x.name}</button>`).join('')}</div>
+   <div class="hint" style="margin-top:4px">${esc((STYLES.find(x=>x.id===S.style)||STYLES[0]).desc)}</div>
+   <label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="phToggle" ${S.ph?'checked':''} style="width:auto"> Show placeholders and tips for questions I haven't answered yet</label>
+   <div style="margin:8px 0 2px;font-weight:700;font-size:13px">Show below</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec sm tplbtn ${pvMode==='mine'?'sel':''}" data-pvmode="mine">My portfolio</button><button class="btn sec sm tplbtn ${pvMode==='blank'?'sel':''}" data-pvmode="blank">Blank template</button></div>
+   <div class="hint" style="margin-top:4px">${pvMode==='blank'?'Showing an EMPTY template with placeholders and tips. Print or download it below to fill in by hand or in Word.':'Showing your own portfolio. Print or download it below.'}</div>
    <h3 style="margin:14px 0 6px;font-size:14px">🎨 Portfolio colors (primary, secondary, background)</h3>
    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
      <label style="display:flex;gap:6px;align-items:center;font-weight:600">Primary <input type="color" id="colP" value="${TH.primary}" style="width:46px;height:34px;padding:0;border:1px solid #aaa;border-radius:6px"></label>
@@ -353,7 +387,9 @@ function viewPreview(){
      <span class="hint">Or pick a set:</span>
      ${THEMES.map((p,i)=>`<button class="btn sec sm" data-preset="${i}" title="${p[0]}" style="display:inline-flex;gap:4px;align-items:center"><span style="width:14px;height:14px;border-radius:50%;background:${p[1]};display:inline-block"></span><span style="width:14px;height:14px;border-radius:50%;background:${p[2]};display:inline-block"></span>${p[0]}</button>`).join('')}
      <button class="btn sec sm" data-resetcolors="1">Reset</button>
+     <button class="btn" id="checkContrast" title="Check that your colors are readable">🔍 Check contrast</button>
    </div>
+   <div id="contrastResult" style="margin-top:8px"></div>
    <div id="colWarn" class="hint" style="margin-top:4px"></div>
    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
      <button class="btn warn" onclick="window.print()">🖨 Print / Save as PDF</button>
@@ -361,14 +397,21 @@ function viewPreview(){
      <button class="btn sec" id="dlGdoc">📝 Editable Google Doc</button>
    </div>
    <div id="gdocHelp" class="notice hide" style="margin-top:10px"><b>To edit in Google Docs:</b> your Word file just downloaded. Go to <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Google Drive</a>, click <b>New → File upload</b>, choose the file, then right-click it and pick <b>Open with → Google Docs</b>. Or open <a href="https://docs.google.com/document/u/0/" target="_blank" rel="noopener">Google Docs</a> and use <b>File → Open → Upload</b>.</div></div>`;
-  h+=`<div class="doc" style="--dp:${TH.primary};--ds:${TH.secondary};--db:${TH.background};--dt:${textOn(TH.background)}"><div class="cover"><div class="num">${esc(T.number||'#####')}</div><h1>${esc(T.name||'Team Name')}</h1><div class="bar"></div><div>${esc(T.school)}</div><div style="margin-top:10pt;font-style:italic">${esc(T.tagline)}</div><div style="margin-top:30pt;font-family:system-ui;font-weight:700">${esc(T.season)} · Engineering Portfolio</div></div>`;
-  SECTIONS.forEach(s=>{ const d=sd(s.id); if(s.id==='team'&&false) return; if(!secWords(s.id)&&!(s.type==='matrix'&&d.options.length)) return;
+  h+=`<div class="doc st-${S.style||'classic'}" style="--dp:${TH.primary};--ds:${TH.secondary};--db:${TH.background};--dt:${textOn(TH.background)}"><div class="cover"><div class="num">${esc(pvMode==='blank'?'#####':(T.number||'#####'))}</div><h1>${esc(pvMode==='blank'?'[Team name]':(T.name||'Team Name'))}</h1><div class="bar"></div><div>${esc(pvMode==='blank'?'[School / organization]':T.school)}</div><div style="margin-top:10pt;font-style:italic">${esc(pvMode==='blank'?'[Motto or tagline]':T.tagline)}</div><div style="margin-top:30pt;font-family:system-ui;font-weight:700">${esc(pvMode==='blank'?'[Season]':T.season)} · Engineering Portfolio</div></div>`;
+  const blank=pvMode==='blank', ph=blank||S.ph;
+  const btbl=(hs,n=3)=>`<table><tr>${hs.map(x=>`<th>${x}</th>`).join('')}</tr>${Array.from({length:n},()=>`<tr>${hs.map(()=>'<td>&nbsp;</td>').join('')}</tr>`).join('')}</table>`;
+  ordered().forEach(s=>{ const d=sd(s.id); const has=!blank&&(secWords(s.id)||(s.type==='matrix'&&d.options.length)); if(!has&&!ph) return;
     h+=`<h2>${s.title}</h2>`;
-    if(s.id==='choices'&&d.options.length){ h+=`<table><tr><th>Criterion</th><th>Weight</th>${d.options.map(o=>`<th>${esc(o)}</th>`).join('')}</tr>${d.criteria.map((c,k)=>`<tr><td>${esc(c.n)}</td><td>${esc(c.w)}</td>${d.options.map((_,j)=>`<td>${esc(d.scores[k+'-'+j]??'')}</td>`).join('')}</tr>`).join('')}<tr><th>Weighted total</th><th></th>${d.options.map((_,j)=>`<th>${d.criteria.reduce((a,c,k)=>a+(+c.w||0)*(+d.scores[k+'-'+j]||0),0)}</th>`).join('')}</tr></table>`; }
-    if(s.id==='control'&&d.rows.some(r=>r.c)){ h+=`<table><tr><th>Component</th><th>Challenge solved</th><th>Function</th><th>Feedback sensor</th></tr>${d.rows.filter(r=>r.c).map(r=>`<tr><td>${esc(r.c)}</td><td>${esc(r.ch)}</td><td>${esc(r.f)}</td><td>${esc(r.sn)}</td></tr>`).join('')}</table>`; }
-    if(s.id==='timeline'){ h+=`<table><tr><th>Date</th><th>Event</th><th>Result / lesson</th></tr>${d.rows.filter(r=>r.e).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.e)}</td><td>${esc(r.l)}</td></tr>`).join('')}</table>`; }
-    s.prompts.forEach((p,i)=>{ if(wc(d.t[i])) h+=`<h3>${esc(p[0])}</h3><p>${esc(d.t[i])}</p>`; });
-    if(+d.images) h+=`<p style="color:#888;font-style:italic;font-family:system-ui;font-size:10pt">[Reserve ${+d.images} page(s) here for images / CAD / charts — add them in your design tool before submitting]</p>`;
+    if(!has) h+=`<div class="tip"><b>What to include:</b> ${esc(s.lead)} Helps with: ${s.awards.join(', ')}.</div>`;
+    if(!blank&&s.id==='choices'&&d.options.length){ h+=`<table><tr><th>Criterion</th><th>Weight</th>${d.options.map(o=>`<th>${esc(o)}</th>`).join('')}</tr>${d.criteria.map((c,k)=>`<tr><td>${esc(c.n)}</td><td>${esc(c.w)}</td>${d.options.map((_,j)=>`<td>${esc(d.scores[k+'-'+j]??'')}</td>`).join('')}</tr>`).join('')}<tr><th>Weighted total</th><th></th>${d.options.map((_,j)=>`<th>${d.criteria.reduce((a,c,k)=>a+(+c.w||0)*(+d.scores[k+'-'+j]||0),0)}</th>`).join('')}</tr></table>`; }
+    if(!blank&&s.id==='control'&&d.rows.some(r=>r.c)){ h+=`<table><tr><th>Component</th><th>Challenge solved</th><th>Function</th><th>Feedback sensor</th></tr>${d.rows.filter(r=>r.c).map(r=>`<tr><td>${esc(r.c)}</td><td>${esc(r.ch)}</td><td>${esc(r.f)}</td><td>${esc(r.sn)}</td></tr>`).join('')}</table>`; }
+    if(!blank&&s.id==='timeline'&&d.rows.some(r=>r.e)){ h+=`<table><tr><th>Date</th><th>Event</th><th>Result / lesson</th></tr>${d.rows.filter(r=>r.e).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.e)}</td><td>${esc(r.l)}</td></tr>`).join('')}</table>`; }
+    if(ph&&s.id==='choices'&&(blank||!d.options.length)) h+=btbl(['Criterion','Weight','Option A','Option B'],4)+btbl(['Weighted total','','Option A total','Option B total'],1);
+    if(ph&&s.id==='control'&&(blank||!d.rows.some(r=>r.c))) h+=btbl(['Component','Challenge solved','Function','Feedback sensor'],3);
+    if(ph&&s.id==='timeline'&&(blank||!d.rows.some(r=>r.e))) h+=btbl(['Date','Event','Result / lesson'],5);
+    s.prompts.forEach((p,i)=>{ if(!blank&&wc(d.t[i])) h+=`<h3>${esc(p[0])}</h3><p>${esc(d.t[i])}</p>`; else if(ph) h+=`<h3>${esc(p[0])}</h3><p class="ph">[Write your answer here.] ${esc(p[1])}</p><div class="ln"></div><div class="ln"></div><div class="ln"></div>`; });
+    if(ph&&(blank||!+d.images)) h+=`<div class="frame">📷 Picture frame: add photos, CAD, sketches or charts here. Caption every picture. Keep any text inside pictures at least 10 pt.</div>`;
+    if(!blank&&+d.images) h+=`<p style="color:#888;font-style:italic;font-family:system-ui;font-size:10pt">[Reserve ${+d.images} page(s) here for images / CAD / charts — add them in your design tool before submitting]</p>`;
   });
   if(S.ai.used&&S.ai.note.trim()) h+=`<div class="cr">${esc(S.ai.note)}</div>`;
   return h+'</div>'; }
@@ -391,7 +434,13 @@ function contrastRows(){ const T=theme(), txt=textOn(T.background), thBg='#'+mix
     {name:'Table headers',fg:txt,bg:thBg,need:4.5,kind:'normal text'},
     {name:'Accent lines (secondary color)',fg:T.secondary,bg:T.background,need:0,kind:'decorative, not text',info:true}
   ].map(r=>{ const ratioV=ratio(r.fg,r.bg); return {...r,ratio:ratioV,ok:r.info?true:ratioV>=r.need}; }); }
-function applyTheme(){ const T=theme(), d=document.querySelector('.doc');
+function showContrast(){ const box=$('#contrastResult'); if(!box) return; const rows=contrastRows(), bad=rows.filter(r=>!r.ok), txt=rows.filter(r=>!r.info);
+  const link=r=>`<a href="${webaim(r.fg,r.bg)}" target="_blank" rel="noopener">Open in WebAIM ↗</a>`;
+  box.innerHTML = bad.length
+    ? `<div style="background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;border-radius:8px;padding:10px 12px;font-size:13px"><b>✗ ${bad.length} color problem${bad.length>1?'s':''} found.</b> Judges cannot read low-contrast text. Try a darker primary color, or a lighter background.<ul style="margin:6px 0 0 18px;padding:0">${bad.map(r=>`<li>${r.name}: <b>${r.ratio.toFixed(1)}:1</b>, needs ${r.need}:1. ${link(r)}</li>`).join('')}</ul></div>`
+    : `<div style="background:#F0FDF4;border:1px solid #86EFAC;color:#166534;border-radius:8px;padding:10px 12px;font-size:13px"><b>✓ Your colors pass.</b> The lowest text ratio is ${Math.min(...txt.map(r=>r.ratio)).toFixed(1)}:1 (the goal is ${Math.max(...txt.map(r=>r.need))}:1 for normal text). Want a second opinion? ${txt.map(r=>`${link(r).replace('Open in WebAIM',r.name.split(' (')[0])}`).join(' · ')}</div>`;
+  box.scrollIntoView({block:'nearest',behavior:'smooth'}); const w=$('#colWarn'); if(w){ w.style.outline='2px solid var(--orange)'; setTimeout(()=>{w.style.outline='';},1600); } }
+function applyTheme(){ const T=theme(), d=document.querySelector('.doc'); const cr=$('#contrastResult'); if(cr) cr.innerHTML='';
   document.documentElement.style.setProperty('--db',T.background);
   if(d){ d.style.setProperty('--dp',T.primary); d.style.setProperty('--ds',T.secondary); d.style.setProperty('--db',T.background); d.style.setProperty('--dt',textOn(T.background)); }
   const w=$('#colWarn'); if(!w) return;
@@ -417,6 +466,7 @@ function zipStore(files){ const enc=new TextEncoder(); const u16=n=>[n&255,(n>>8
   return new Blob(chunks,{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}); }
 
 function docxBlob(){
+  const BL=pvMode==='blank', STY=S.style||'classic', FONT=({classic:'Georgia',modern:'Calibri',compact:'Calibri',photo:'Georgia'})[STY]||'Georgia', BODY=STY==='compact'?21:22, LINE=STY==='compact'?260:300;
   const TH=theme(), PC=TH.primary.slice(1).toUpperCase(), SC=TH.secondary.slice(1).toUpperCase(), BG=TH.background.slice(1).toUpperCase(), TX=textOn(TH.background).slice(1), DK=isDark(TH.background), T=S.team;
   const x=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   const runs=(t,o={})=>{ const rp=`<w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.color?`<w:color w:val="${o.color}"/>`:''}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}</w:rPr>`;
@@ -426,31 +476,39 @@ function docxBlob(){
   const tbl=(rows,total)=>{ const n=rows[0].length; const cell=(t,hd)=>`<w:tc><w:tcPr><w:tcW w:w="${Math.floor(5000/n)}" w:type="pct"/>${hd?`<w:shd w:val="clear" w:color="auto" w:fill="${mix(TH.primary,.12,TH.background)}"/>`:''}</w:tcPr><w:p><w:pPr><w:spacing w:before="40" w:after="40"/></w:pPr>${runs(t,{b:hd,sz:20})}</w:p></w:tc>`;
     return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${bd('top')}${bd('left')}${bd('bottom')}${bd('right')}${bd('insideH')}${bd('insideV')}</w:tblBorders><w:tblLayout w:type="autofit"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${rows[0].map(()=>`<w:gridCol w:w="${Math.floor(9400/n)}"/>`).join('')}</w:tblGrid>${rows.map((r,i)=>`<w:tr>${i===0?'<w:trPr><w:tblHeader/></w:trPr>':''}${r.map(c=>cell(c,i===0||(total&&i===rows.length-1))).join('')}</w:tr>`).join('')}</w:tbl>${para('',{after:80})}`; };
   let b='';
-  b+=para(T.number||'#####',{b:1,sz:120,color:PC,jc:'center',before:2600,after:160});
-  b+=para(T.name||'Team Name',{b:1,sz:56,color:PC,jc:'center',after:120});
+  b+=para(BL?'#####':(T.number||'#####'),{b:1,sz:120,color:PC,jc:'center',before:2600,after:160});
+  b+=para(BL?'[Team name]':(T.name||'Team Name'),{b:1,sz:56,color:PC,jc:'center',after:120});
   b+=para('',{rule:1,after:200});
-  if(T.school) b+=para(T.school,{sz:24,jc:'center',after:120});
-  if(T.tagline) b+=para(T.tagline,{i:1,sz:24,jc:'center',after:400});
-  b+=para((T.season||'')+' · Engineering Portfolio',{b:1,sz:24,jc:'center'});
+  if(BL||T.school) b+=para(BL?'[School / organization]':T.school,{sz:24,jc:'center',after:120});
+  if(BL||T.tagline) b+=para(BL?'[Motto or tagline]':T.tagline,{i:1,sz:24,jc:'center',after:400});
+  b+=para((BL?'[Season]':(T.season||''))+' · Engineering Portfolio',{b:1,sz:24,jc:'center'});
   b+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
-  SECTIONS.forEach(s=>{ const d=sd(s.id); if(!secWords(s.id)&&!(s.type==='matrix'&&d.options.length)) return;
+  const ph=BL||S.ph, ln3=()=>[1,2,3].map(()=>`<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="999999"/></w:pBdr><w:spacing w:before="0" w:after="60"/></w:pPr></w:p>`).join('');
+  const frame=tall=>`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top','left','bottom','right'].map(n=>`<w:${n} w:val="dashed" w:sz="12" w:space="0" w:color="${SC}"/>`).join('')}</w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="9400"/></w:tblGrid><w:tr><w:trPr><w:trHeight w:val="${tall?4600:1700}" w:hRule="atLeast"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="5000" w:type="pct"/><w:vAlign w:val="center"/></w:tcPr>${para('Picture frame: add photos, CAD, sketches or charts here. Caption every picture. Keep any text inside pictures at least 10 pt.',{sz:20,jc:'center',after:0})}</w:tc></w:tr></w:tbl>`+para('',{after:60});
+  const blankRows=(hs,n)=>[hs,...Array.from({length:n},()=>hs.map(()=>''))];
+  ordered().forEach(s=>{ const d=sd(s.id); const has=!BL&&(secWords(s.id)||(s.type==='matrix'&&d.options.length)); if(!has&&!ph) return;
     b+=para(s.title,{style:'Heading1'});
-    if(s.id==='choices'&&d.options.length){ b+=tbl([['Criterion','Weight',...d.options],...d.criteria.map((c,k)=>[c.n,c.w,...d.options.map((_,j)=>d.scores[k+'-'+j]??'')]),['Weighted total','',...d.options.map((_,j)=>String(d.criteria.reduce((a,c,k)=>a+(+c.w||0)*(+d.scores[k+'-'+j]||0),0)))]],true); }
-    if(s.id==='control'&&d.rows.some(r=>r.c)){ b+=tbl([['Component','Challenge solved','Function','Feedback sensor'],...d.rows.filter(r=>r.c).map(r=>[r.c,r.ch||'',r.f||'',r.sn||''])]); }
-    if(s.id==='timeline'){ b+=tbl([['Date','Event','Result / lesson'],...d.rows.filter(r=>r.e).sort((a,b2)=>(a.date||'').localeCompare(b2.date||'')).map(r=>[r.date||'',r.e,r.l||''])]); }
-    s.prompts.forEach((p,i)=>{ if(wc(d.t[i])){ b+=para(p[0],{style:'Heading2'}); b+=para(d.t[i],{after:120}); } });
-    if(+d.images) b+=para(`[Reserve ${+d.images} page(s) here for images / CAD / charts. Insert them before submitting.]`,{i:1,color:(DK?'CCCCCC':'888888'),sz:20});
+    if(!has) b+=para('What to include: '+s.lead+' Helps with: '+s.awards.join(', ')+'.',{i:1,sz:20,after:100});
+    if(!BL&&s.id==='choices'&&d.options.length){ b+=tbl([['Criterion','Weight',...d.options],...d.criteria.map((c,k)=>[c.n,c.w,...d.options.map((_,j)=>d.scores[k+'-'+j]??'')]),['Weighted total','',...d.options.map((_,j)=>String(d.criteria.reduce((a,c,k)=>a+(+c.w||0)*(+d.scores[k+'-'+j]||0),0)))]],true); }
+    if(!BL&&s.id==='control'&&d.rows.some(r=>r.c)){ b+=tbl([['Component','Challenge solved','Function','Feedback sensor'],...d.rows.filter(r=>r.c).map(r=>[r.c,r.ch||'',r.f||'',r.sn||''])]); }
+    if(!BL&&s.id==='timeline'&&d.rows.some(r=>r.e)){ b+=tbl([['Date','Event','Result / lesson'],...d.rows.filter(r=>r.e).sort((a,b2)=>(a.date||'').localeCompare(b2.date||'')).map(r=>[r.date||'',r.e,r.l||''])]); }
+    if(ph&&s.id==='choices'&&(BL||!d.options.length)) b+=tbl(blankRows(['Criterion','Weight','Option A','Option B'],4))+para('',{after:60});
+    if(ph&&s.id==='control'&&(BL||!d.rows.some(r=>r.c))) b+=tbl(blankRows(['Component','Challenge solved','Function','Feedback sensor'],3))+para('',{after:60});
+    if(ph&&s.id==='timeline'&&(BL||!d.rows.some(r=>r.e))) b+=tbl(blankRows(['Date','Event','Result / lesson'],5))+para('',{after:60});
+    s.prompts.forEach((p,i)=>{ if(!BL&&wc(d.t[i])){ b+=para(p[0],{style:'Heading2'}); b+=para(d.t[i],{after:120}); } else if(ph){ b+=para(p[0],{style:'Heading2'}); b+=para('[Write your answer here.] '+p[1],{i:1,sz:20,after:80}); b+=ln3(); } });
+    if(ph&&(BL||!+d.images)) b+=frame(STY==='photo');
+    if(!BL&&+d.images) b+=para(`[Reserve ${+d.images} page(s) here for images / CAD / charts. Insert them before submitting.]`,{i:1,color:(DK?'CCCCCC':'888888'),sz:20});
   });
   if(S.ai.used&&S.ai.note.trim()) b+=para(S.ai.note,{sz:20,color:(DK?'DDDDDD':'444444'),before:240});
   const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
   const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:background w:color="${BG}"/><w:body>${b}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1008" w:right="1080" w:bottom="1008" w:left="1080" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
-  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:color w:val="${TX}"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="2" w:color="${SC}"/></w:pBdr><w:spacing w:before="360" w:after="140"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="${PC}"/><w:sz w:val="30"/><w:szCs w:val="30"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="23"/><w:szCs w:val="23"/></w:rPr></w:style></w:styles>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${FONT}" w:hAnsi="${FONT}" w:cs="${FONT}"/><w:color w:val="${TX}"/><w:sz w:val="${BODY}"/><w:szCs w:val="${BODY}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="${LINE}" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/>${STY==='modern'?`<w:pBdr><w:left w:val="single" w:sz="48" w:space="8" w:color="${SC}"/></w:pBdr>`:`<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="2" w:color="${SC}"/></w:pBdr>`}<w:spacing w:before="${STY==='compact'?240:360}" w:after="140"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="${PC}"/><w:sz w:val="30"/><w:szCs w:val="30"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="23"/><w:szCs w:val="23"/></w:rPr></w:style></w:styles>`;
   const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/></Types>`;
   const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
   const drels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/></Relationships>`;
   const settings=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings ${NS}><w:displayBackgroundShape/></w:settings>`;
   return zipStore([['[Content_Types].xml',ct],['_rels/.rels',rels],['word/document.xml',doc],['word/_rels/document.xml.rels',drels],['word/styles.xml',styles],['word/settings.xml',settings]]); }
-function downloadDocx(){ const a=document.createElement('a'); a.href=URL.createObjectURL(docxBlob()); a.download='portfolio-'+(S.team.number||'team')+'.docx'; a.click();
+function downloadDocx(){ const a=document.createElement('a'); a.href=URL.createObjectURL(docxBlob()); a.download=(pvMode==='blank'?'blank-template-'+S.structure+'-'+S.style:'portfolio-'+(S.team.number||'team'))+'.docx'; a.click();
   const i=document.getElementById('savedInd'); if(i) i.textContent='✓ Word file downloaded. Check your Downloads folder'; }
 
 function render(){ nav(); const m=$('#main');
@@ -461,6 +519,10 @@ function render(){ nav(); const m=$('#main');
 
 // ═══════════════ EVENTS ═══════════════
 document.addEventListener('click',e=>{ const t=e.target.closest('button,[data-view]'); if(!t) return;
+  if(t.dataset.structure){ S.structure=t.dataset.structure; save(); return render(); }
+  if(t.dataset.style){ S.style=t.dataset.style; save(); return render(); }
+  if(t.dataset.pvmode){ pvMode=t.dataset.pvmode; return render(); }
+  if(t.id==='checkContrast'){ showContrast(); return; }
   if(t.id==='dlDocx'){ downloadDocx(); return; }
   if(t.id==='dlGdoc'){ downloadDocx(); const g=$('#gdocHelp'); if(g) g.classList.remove('hide'); return; }
   if(t.dataset.preset!==undefined){ const p=THEMES[+t.dataset.preset]; S.theme={primary:p[1],secondary:p[2],background:theme().background}; save(); return render(); }
@@ -481,6 +543,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest('button,[data-vi
 $('#importFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(x=>{ try{ S=Object.assign(blank(),JSON.parse(x)); save(); render(); }catch{ alert('That file is not a valid backup.'); } }); });
 document.addEventListener('input',e=>{ const t=e.target, id=S.current, d=sd(id);
   if(t.id==='colP'||t.id==='colS'||t.id==='colB'){ theme()[t.id==='colP'?'primary':t.id==='colS'?'secondary':'background']=t.value; save(); applyTheme(); return; }
+  if(t.id==='phToggle'){ S.ph=t.checked; save(); return render(); }
   if(t.id==='aiUsed'){ S.ai.used=t.checked; save(); return render(); }
   if(t.id==='aiNote'){ S.ai.note=t.value; save(); return; }
   if(t.dataset.team){ S.team[t.dataset.team]=t.value; }

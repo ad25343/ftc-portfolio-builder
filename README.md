@@ -10,6 +10,10 @@ No account. No download. No cost.
 
 ### Watch and download
 - **Watch the 2-minute walkthrough:** [Portfolio_Builder_Walkthrough.mp4](Portfolio_Builder_Walkthrough.mp4) (subtitles: [.srt file](Portfolio_Builder_Walkthrough.srt))
+- **Blank templates to fill in** (placeholders and tips for every question, 1 cover + about 10 pages, easy to edit in Word or Google Docs):
+  - By award: [Word](templates/Blank_Portfolio_By_Award.docx) · [PDF](templates/Blank_Portfolio_By_Award.pdf)
+  - Season story: [Word](templates/Blank_Portfolio_Season_Story.docx) · [PDF](templates/Blank_Portfolio_Season_Story.pdf)
+  - Robot first: [Word](templates/Blank_Portfolio_Robot_First.docx) · [PDF](templates/Blank_Portfolio_Robot_First.pdf)
 - **See a finished example:** [Sample_Portfolio.pdf](Sample_Portfolio.pdf) (a fictional team: cover plus 15 pages)
 - **Plan on paper first:** [Portfolio_Questions_by_Category.pdf](Portfolio_Questions_by_Category.pdf) (every question, grouped by award category)
 
@@ -108,5 +112,6 @@ Built by **Team Circuit Breakers 13353** with help from our coaches and mentors.
 - Page budget (1 cover + max 15 content pages), award coverage %, and a rules check
   (Jan 1 2026 cutoff, PII, links, AI credit, readability)
 - Print-ready preview → Save as PDF (US Letter), or download a Word (.docx) file you can edit in Word or Google Docs
+- Templates: pick a **structure** (By award, Season story, Robot first) and a **style** (Classic, Modern, Compact, Photo-heavy), show placeholders and tips for unanswered questions, and print or download an empty **blank template** in Preview & Export
 - A built-in color contrast check (same math as the WebAIM Contrast Checker) with a link to check each color pair, and a Rules Check item for the manual's advice to avoid low-contrast text and fonts under 10 pt
 - Pick your team's primary, secondary and background colors for the cover, headings, tables and pages (to print a background color, tick "Background graphics" in the print window)
