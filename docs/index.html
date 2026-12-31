@@ -378,6 +378,7 @@ function viewPreview(){
    <label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px"><input type="checkbox" id="phToggle" ${S.ph?'checked':''} style="width:auto"> Show placeholders and tips for questions I haven't answered yet</label>
    <div style="margin:8px 0 2px;font-weight:700;font-size:13px">Show below</div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec sm tplbtn ${pvMode==='mine'?'sel':''}" data-pvmode="mine">My portfolio</button><button class="btn sec sm tplbtn ${pvMode==='blank'?'sel':''}" data-pvmode="blank">Blank template</button></div>
+   <div style="margin-top:6px"><button class="btn sec sm" id="copyTplLink">🔗 Copy link to this template</button> <span id="tplLinkMsg" class="hint"></span></div>
    <div class="hint" style="margin-top:4px">${pvMode==='blank'?'Showing an EMPTY template with placeholders and tips. Print or download it below to fill in by hand or in Word.':'Showing your own portfolio. Print or download it below.'}</div>
    <h3 style="margin:14px 0 6px;font-size:14px">🎨 Portfolio colors (primary, secondary, background)</h3>
    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
@@ -519,6 +520,8 @@ function render(){ nav(); const m=$('#main');
 
 // ═══════════════ EVENTS ═══════════════
 document.addEventListener('click',e=>{ const t=e.target.closest('button,[data-view]'); if(!t) return;
+  if(t.id==='copyTplLink'){ const u=location.origin+location.pathname+'?structure='+S.structure+'&style='+S.style+(pvMode==='blank'?'&blank=1':''); const m=$('#tplLinkMsg');
+    try{ navigator.clipboard.writeText(u).then(()=>{ if(m) m.textContent='Copied: '+u; },()=>{ if(m) m.textContent=u; }); }catch(e){ if(m) m.textContent=u; } return; }
   if(t.dataset.structure){ S.structure=t.dataset.structure; save(); return render(); }
   if(t.dataset.style){ S.style=t.dataset.style; save(); return render(); }
   if(t.dataset.pvmode){ pvMode=t.dataset.pvmode; return render(); }
@@ -600,6 +603,12 @@ async function askAI(id){ const s=SEC[id], d=sd(id), box=$('#aibox');
     box.innerHTML=`<div class="ai"><b>💬 Judge-coach feedback</b> <span class="hint">(questions to think about — you write the portfolio)</span><pre>${esc(text)}</pre></div>`;
   }catch(e){ clearTimeout(to); box.innerHTML='<div class="ai">'+esc(e.name==='AbortError'?'The feedback request timed out. Please try again.':(e.message||'Could not reach the AI service.'))+'</div>'; } }
 
+// Template links: ?structure=story&style=modern&blank=1 opens that template (answers are never changed)
+(function(){ try{ const q=new URLSearchParams(location.search), st=q.get('structure'), sy=q.get('style'); let hit=false;
+  if(st&&STRUCTURES.some(x=>x.id===st)){ S.structure=st; hit=true; }
+  if(sy&&STYLES.some(x=>x.id===sy)){ S.style=sy; hit=true; }
+  if(q.get('blank')==='1'){ pvMode='blank'; hit=true; }
+  if(hit){ S.view='preview'; save(); history.replaceState(null,'',location.pathname); } }catch(e){} })();
 render(); updateBanner();
 </script>
 <footer style="text-align:center;padding:18px 12px 26px;font-size:13px;color:#555">Built by <b>Team Circuit Breakers 13353</b> with help from our coaches and mentors. Free for every FIRST Tech Challenge team. This is a helper tool. It does not guarantee any award, and it is not affiliated with or endorsed by FIRST®.</footer>

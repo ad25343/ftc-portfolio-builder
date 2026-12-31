@@ -17,6 +17,13 @@ No account. No download. No cost.
 - **See a finished example:** [Sample_Portfolio.pdf](Sample_Portfolio.pdf) (a fictional team: cover plus 15 pages)
 - **Plan on paper first:** [Portfolio_Questions_by_Category.pdf](Portfolio_Questions_by_Category.pdf) (every question, grouped by award category)
 
+**Open a template directly** (add these to the end of the site address):
+- `?structure=award` · `?structure=story` · `?structure=robot`
+- `?style=classic` · `?style=modern` · `?style=compact` · `?style=photo`
+- `&blank=1` shows the empty template. Example: `?structure=story&style=modern&blank=1`
+
+The "Copy link to this template" button in Preview & Export makes these for you. A link only changes the template choices, never a team's answers.
+
 On GitHub, click a file name, then the download icon (or "View raw") to save it.
 
 ---
